@@ -1,13 +1,12 @@
 # Design decisions
 
-## Mobile terminal width
+## Responsive terminal samples
 
-At 360px, sixty JetBrains Mono columns at the 14px terminal font size are wider
-than the available page content. Keep the exact 60x15 golden and its vertical
-text size, use horizontal-only CSS scaling as needed through 768px, and show
-the 60x15 sample at mobile widths. Do not wrap, crop, or add horizontal
-scrolling. Firefox review at 360px is required to verify the result remains
-legible.
+Each terminal sample is generated from the real TUI renderer and checked against
+it in `internal/ui/site_render_test.go`. Show 60x30 at up to 768px, 80x24 from
+769px through 1079px, and 120x25 from 1080px. At up to 600px, use a 9px
+JetBrains Mono font at its normal width and 16px page margins; do not scale
+horizontally, crop text, or add horizontal scrolling.
 
 ## Local fonts
 

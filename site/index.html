@@ -3,20 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="gh-tui, shown with fictional sample data.">
+  <meta name="description" content="An offline demo of a GitHub-themed terminal queue using fictional sample data.">
+  <meta name="theme-color" content="#EEF1F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="gh-tui — GitHub queue demo">
+  <meta property="og:description" content="An offline demo of a GitHub-themed terminal queue using fictional sample data.">
+  <meta property="og:url" content="https://rouri404.github.io/gh-tui/">
+  <meta property="og:image" content="https://rouri404.github.io/gh-tui/queue-preview.svg">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <title>gh-tui</title>
+  <title>gh-tui — GitHub queue demo</title>
   <style>
     @font-face {
       font-family: "Bricolage Grotesque";
-      src: url("./fonts/BricolageGrotesque-Variable.ttf") format("truetype");
+      src: url("./fonts/BricolageGrotesque-Variable.woff2") format("woff2");
       font-style: normal;
       font-weight: 200 800;
       font-display: swap;
     }
     @font-face {
       font-family: "JetBrains Mono";
-      src: url("./fonts/JetBrainsMono-Variable.ttf") format("truetype");
+      src: url("./fonts/JetBrainsMono-Variable.woff2") format("woff2");
       font-style: normal;
       font-weight: 100 800;
       font-display: swap;
@@ -88,6 +94,7 @@
       font-weight: 700;
       letter-spacing: -0.035em;
       line-height: 1.05;
+      text-wrap: balance;
     }
     .intro p {
       margin-top: 24px;
@@ -137,22 +144,16 @@
       color: inherit;
       font: 14px/1.5 var(--code-font);
       white-space: pre;
-      transform-origin: top left;
     }
-    .terminal .wide { display: block; }
+    .terminal .wide,
+    .terminal .medium,
     .terminal .narrow { display: none; }
-    .term-mark { color: var(--tui-teal); }
-    .term-group { font-weight: 700; }
-    .term-waiting { color: var(--tui-teal); }
-    .term-ready { color: var(--tui-green); }
-    .term-blocked { color: var(--tui-red); }
-    .term-assigned { color: var(--tui-gray); }
-    .term-stalled { color: var(--tui-amber); }
-    .term-selected { color: var(--tui-teal); }
-    .term-selected-title { font-weight: 700; }
-    .term-secondary { color: var(--tui-gray); }
-    .term-next { color: var(--tui-teal); }
-    .term-name { font-weight: 700; }
+    .term-bold { font-weight: 700; }
+    .term-teal { color: var(--tui-teal); }
+    .term-amber { color: var(--tui-amber); }
+    .term-red { color: var(--tui-red); }
+    .term-green { color: var(--tui-green); }
+    .term-gray { color: var(--tui-gray); }
     .term-symbol {
       display: inline-block;
       width: 1ch;
@@ -164,6 +165,17 @@
       padding-top: 16px;
       color: var(--muted);
       font-size: 14px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .section { padding-block: 96px 48px; }
     h2 {
@@ -210,34 +222,27 @@
     }
     footer a { color: var(--ink); }
     @media (max-width: 768px) {
-      .terminal .wide { display: none; }
       .terminal .narrow { display: block; }
       .terminal-caption { justify-content: flex-start; }
       .lists { grid-template-columns: 1fr; gap: 48px; }
       footer { flex-direction: column; }
     }
-    @media (min-width: 769px) and (max-width: 831px) {
-      .terminal .wide { transform: scaleX(0.71); }
+    @media (min-width: 769px) and (max-width: 1079px) {
+      .terminal .narrow { display: none; }
+      .terminal .medium { display: block; }
     }
-    @media (min-width: 832px) and (max-width: 895px) {
-      .terminal .wide { transform: scaleX(0.75); }
-    }
-    @media (min-width: 896px) and (max-width: 959px) {
-      .terminal .wide { transform: scaleX(0.81); }
-    }
-    @media (min-width: 960px) and (max-width: 1023px) {
-      .terminal .wide { transform: scaleX(0.87); }
-    }
-    @media (min-width: 1024px) and (max-width: 1080px) {
-      .terminal .wide { transform: scaleX(0.94); }
+    @media (min-width: 1080px) {
+      .terminal .wide { display: block; }
     }
     @media (max-width: 600px) {
-      .container { width: calc(100% - 48px); }
+      .container { width: calc(100% - 32px); }
       .intro { padding-block: 48px; }
       h1 { font-size: 40px; }
       .section { padding-block: 48px; }
       .install { padding-top: 48px; }
       footer { padding-top: 48px; }
+      .terminal pre.narrow { font-size: 9px; }
+      .timeline svg { height: 96px; }
     }
   </style>
 </head>
@@ -252,20 +257,20 @@
   <main>
     <section class="container intro" aria-labelledby="page-title">
       <h1 id="page-title">Know what needs you. Spot what went quiet.</h1>
-      <p>A small offline demo, told with fictional queue data.</p>
+      <p>An offline demo of a GitHub-themed queue using fictional data.</p>
     </section>
 
     <figure class="container timeline" aria-labelledby="timeline-caption">
-      <svg viewBox="0 0 1080 88" role="img" aria-labelledby="timeline-title timeline-description">
+      <svg viewBox="0 0 1080 160" preserveAspectRatio="none" role="img" aria-labelledby="timeline-title timeline-description">
         <title id="timeline-title">Sample scheduled run timeline</title>
         <desc id="timeline-description">Five sample runs from Monday through Friday, followed by a dashed empty slot.</desc>
-        <line x1="48" y1="44" x2="1032" y2="44" stroke="var(--ink)" stroke-opacity=".24" stroke-width="2"/>
-        <rect x="82" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="262" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="442" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="622" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="802" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="984" y="16" width="12" height="56" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="48" y1="80" x2="1032" y2="80" stroke="var(--ink)" stroke-opacity=".24" stroke-width="3"/>
+        <rect x="82" y="61" width="16" height="38" fill="var(--ink)"/>
+        <rect x="262" y="61" width="16" height="38" fill="var(--ink)"/>
+        <rect x="442" y="61" width="16" height="38" fill="var(--ink)"/>
+        <rect x="622" y="61" width="16" height="38" fill="var(--ink)"/>
+        <rect x="802" y="61" width="16" height="38" fill="var(--ink)"/>
+        <rect x="984" y="30" width="12" height="100" fill="none" stroke="var(--teal)" stroke-width="6" stroke-dasharray="14 9"/>
       </svg>
       <div class="timeline-days">
         <span>Mon</span>
@@ -282,63 +287,92 @@
       </figcaption>
     </figure>
 
-    <figure class="container">
-      <div class="terminal" role="img" aria-label="Sample terminal screens show invented queue data and available keyboard commands.">
-        <pre class="wide" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                                            │                                         6 items
+    <figure class="container" aria-describedby="terminal-description">
+      <div class="terminal">
+        <pre class="wide"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                            │                                         6 items
                                                                       │
- <span class="term-group term-waiting"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>                                                 │sample/api
- <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>                               │Limit login attempts
-<span class="term-secondary">     review requested 2d ago</span>                                          │
-   sample/web #17  Fix menu focus                                     │<span class="term-next">Next: </span>Review
-<span class="term-secondary">     team review requested 5h ago</span>                                     │+184 -32   6 files   checks ok 12/12
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>                                                 │sample/api
+ <span class="term-teal">▌</span> sample/api #42  <span class="term-bold">Limit login attempts</span>                               │Limit login attempts
+     <span class="term-gray">review requested 2d ago</span>                                          │
+   sample/web #17  Fix menu focus                                     │<span class="term-teal">Next: </span>Review
+     <span class="term-gray">team review requested 5h ago</span>                                     │+184 -32   6 files   checks ok 12/12
                                                                       │
- <span class="term-group term-ready"><span class="term-symbol">✓</span> READY TO MERGE  1</span>                                                  │Blocks repeated login attempts after a short
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>                                                  │Blocks repeated login attempts after a short
    demo/site #3    Switch blog font                                   │burst.
-<span class="term-secondary">     approved, checks ok, no conflict</span>                                 │
+     <span class="term-gray">approved, checks ok, no conflict</span>                                 │
                                                                       │
- <span class="term-group term-blocked"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>                                                │
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>                                                │
    sample/api #39  Cache account lookups                              │
-<span class="term-secondary">     CI failed: integration-check</span>                                     │
+     <span class="term-gray">CI failed: integration-check</span>                                     │
                                                                       │
- <span class="term-group term-assigned"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>                                                 │
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>                                                 │
    sample/docs #8  Document API timeouts                              │
-<span class="term-secondary">     assigned to you, inactive for 9d</span>                                 │
+     <span class="term-gray">assigned to you, inactive for 9d</span>                                 │
                                                                       │
- <span class="term-group term-stalled"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>                                                 │
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>                                                 │
    demo/backup     nightly.yml                                        │
-<span class="term-secondary">     scheduled run missing for 3d</span>                                     │
+     <span class="term-gray">scheduled run missing for 3d</span>                                     │
                                                                       │
  j/k move  enter open  / filter  ? help  q quit                       │
 </pre>
-        <pre class="narrow" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>  6 items
+        <pre class="medium"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                              6 items
 
- <span class="term-group term-waiting"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
- <span class="term-selected">▌</span> sample/api #42
-   <span class="term-selected-title">Limit login attempts</span>
-<span class="term-secondary">     review requested 2d ago</span>
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
+ <span class="term-teal">▌</span> sample/api #42  <span class="term-bold">Limit login attempts</span>
+     <span class="term-gray">review requested 2d ago</span>
    sample/web #17  Fix menu focus
-<span class="term-secondary">     team asked 5h ago</span>
+     <span class="term-gray">team review requested 5h ago</span>
 
- <span class="term-group term-ready"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
-   demo/site #3  Switch font
-<span class="term-secondary">     approved, checks ok</span>
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
+   demo/site #3    Switch blog font
+     <span class="term-gray">approved, checks ok, no conflict</span>
 
- <span class="term-group term-blocked"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
-   sample/api #39  Cache lookup
-<span class="term-secondary">     CI failed: integration</span>
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
+   sample/api #39  Cache account lookups
+     <span class="term-gray">CI failed: integration-check</span>
 
- <span class="term-group term-assigned"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
-   sample/docs #8  API timeouts
-<span class="term-secondary">     assigned, inactive 9d</span>
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
+   sample/docs #8  Document API timeouts
+     <span class="term-gray">assigned to you, inactive for 9d</span>
 
- <span class="term-group term-stalled"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
    demo/backup     nightly.yml
-<span class="term-secondary">     missing for 3d</span>
 
- j/k move  enter open
- / filter  ? help  q quit
+ j/k move  enter open  / filter  ? help  q quit
+</pre>
+        <pre class="narrow"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                          6 items
+
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
+ <span class="term-teal">▌</span> sample/api #42  <span class="term-bold">Limit login attempts</span>
+     <span class="term-gray">review requested 2d ago</span>
+   sample/web #17  Fix menu focus
+     <span class="term-gray">team review requested 5h ago</span>
+
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
+   demo/site #3    Switch blog font
+     <span class="term-gray">approved, checks ok, no conflict</span>
+
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
+   sample/api #39  Cache account lookups
+     <span class="term-gray">CI failed: integration-check</span>
+
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
+   sample/docs #8  Document API timeouts
+     <span class="term-gray">assigned to you, inactive for 9d</span>
+
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
+   demo/backup     nightly.yml
+     <span class="term-gray">scheduled run missing for 3d</span>
+
+
+
+
+
+
+ j/k move  enter open  / filter  ? help  q quit
 </pre>
       </div>
+      <p class="sr-only" id="terminal-description">Fictional six-item GitHub-themed queue. Waiting for you: sample/api pull request 42, “Limit login attempts”; sample/web pull request 17, “Fix menu focus”. Ready to merge: demo/site pull request 3, “Switch blog font”. Your pull requests blocked: sample/api pull request 39, “Cache account lookups”, CI failed: integration-check. Assigned to you: sample/docs issue 8, “Document API timeouts”. Quietly stalled: demo/backup nightly.yml, scheduled run missing for 3 days. Use j/k or arrows to move, g/G for the first or last item, Enter to open, / to filter, Esc to clear, ? for help, and q or Ctrl+C to quit.</p>
       <figcaption class="terminal-caption">Sample data</figcaption>
     </figure>
 
@@ -370,7 +404,7 @@
   </main>
   <footer class="container">
     <span>MIT License</span>
-    <a href="https://github.com/rouri404/gh-tui">https://github.com/rouri404/gh-tui</a>
+    <a href="https://github.com/rouri404/gh-tui">GitHub repository</a>
   </footer>
 </body>
 </html>
