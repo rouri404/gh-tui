@@ -126,15 +126,38 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 		`Offline demo with sample data. Schedule detection is planned.`,
 		`go build -o gh-tui ./cmd/gh-tui`,
 		`./gh-tui --demo`,
+		`class="github-link" href="https://github.com/rouri404/gh-tui">GitHub</a>`,
+		`MIT License`,
+		`https://github.com/rouri404/gh-tui`,
+		`class="city-buildings"`,
+		`fill: #1B2745`,
+		`preserveAspectRatio="none"`,
+		`class="dark-window" x="1102" y="203" width="34" height="50"`,
+		`height: 22vh`,
+		`fill: #E6EAF2`,
+		`#14213D`,
+		`width: 56px`,
+		`height: 56px`,
+		`translateY(5px)`,
+		`class="site-footer"`,
 	} {
 		if !strings.Contains(string(site), required) {
 			t.Errorf("site is missing required contract fragment %q", required)
 		}
 	}
-	for _, forbidden := range []string{"Works today", "Planned", "<ul", "<table", "https://fonts.googleapis.com"} {
+	for _, forbidden := range []string{
+		"Works today", "Planned", "<ul", "<table", "https://fonts.googleapis.com",
+		"terminal-topline", "city-roofs", "cat-mark", `<image href="./logo.svg"`,
+	} {
 		if strings.Contains(string(site), forbidden) {
 			t.Errorf("site contains forbidden fragment %q", forbidden)
 		}
+	}
+	if count := strings.Count(string(site), `class="cat-art"`); count != 1 {
+		t.Errorf("site has %d rooftop cat illustrations, want exactly one", count)
+	}
+	if count := strings.Count(string(site), `class="dark-window"`); count != 1 {
+		t.Errorf("site has %d oversized dark windows, want exactly one", count)
 	}
 	script, err := os.ReadFile("../../site/demo.js")
 	if err != nil {

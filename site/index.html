@@ -87,10 +87,18 @@
       z-index: 3;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       width: min(1440px, calc(100% - 64px));
       margin-inline: auto;
       padding-top: 28px;
     }
+    .github-link {
+      color: var(--paper);
+      font: 600 14px/1 var(--mono);
+      text-decoration: none;
+      text-underline-offset: 5px;
+    }
+    .github-link:hover { color: var(--teal); text-decoration: underline; }
     .brand {
       display: inline-flex;
       align-items: center;
@@ -156,7 +164,7 @@
     }
     .try-button:hover { background: #65E6D4; }
     .try-button:active { transform: translateY(5px); box-shadow: none; }
-    .city-art {
+    .city-scene {
       position: absolute;
       z-index: 0;
       right: 0;
@@ -164,10 +172,14 @@
       left: 0;
       width: 100%;
       height: 35%;
-      min-height: 190px;
     }
-    .city-buildings { fill: #101A32; }
-    .city-roofs { fill: none; stroke: #263552; stroke-width: 2; }
+    .city-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .city-buildings { fill: #1B2745; }
     .lit-window {
       fill: var(--amber);
       animation: window-dim 5.8s ease-in-out infinite alternate;
@@ -175,21 +187,34 @@
     .lit-window:nth-of-type(3n) { animation-delay: -2.1s; }
     .lit-window:nth-of-type(4n) { animation-delay: -3.7s; }
     .dark-window {
-      fill: #101A32;
-      stroke: var(--amber);
+      fill: #1B2745;
+      stroke: var(--teal);
       stroke-dasharray: 5 5;
       stroke-width: 3;
+      vector-effect: non-scaling-stroke;
     }
-    .cat-shape { fill: #090F20; }
-    .cat-eye { fill: var(--amber); transform-box: fill-box; transform-origin: center; }
+    .cat-art {
+      position: absolute;
+      left: calc(76.53% - 14.08vh - 10px);
+      bottom: 20.6vh;
+      width: auto;
+      height: 22vh;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .cat-shape { fill: #E6EAF2; }
+    .cat-eyes {
+      fill: #14213D;
+      font-family: var(--mono);
+      font-size: 44px;
+      font-weight: 700;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
     .cat-blink { animation: cat-blink 6.2s linear infinite; }
-    .cat-mark { fill: var(--paper); }
     .quiet-window { cursor: help; }
     .quiet-window:focus { outline: none; }
-    .quiet-window:focus .dark-window, .quiet-window:hover .dark-window {
-      stroke: var(--teal);
-      stroke-dasharray: none;
-    }
+    .quiet-window:focus .dark-window, .quiet-window:hover .dark-window { stroke-width: 4; }
     .quiet-note {
       position: absolute;
       z-index: 4;
@@ -217,25 +242,14 @@
       background: var(--night);
       box-shadow: 0 28px 80px #05091680;
     }
-    .terminal-topline {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 52px;
-      padding: 0 22px;
-      background: #121B31;
-      color: var(--muted);
-      font: 600 12px/1 var(--mono);
-    }
-    .terminal-mark { color: var(--paper); }
     .terminal-code {
-      width: max-content;
+      width: 100%;
       max-width: 100%;
-      margin-inline: auto;
-      padding: 22px 16px 24px;
+      margin: 0;
+      padding: 22px 10px 24px;
       overflow: hidden;
       color: var(--paper);
-      font: 400 clamp(10px, .9vw, 14px)/1.39 var(--mono);
+      font: 400 min(18px, calc(1.39vw - 1px))/1.39 var(--mono);
       white-space: pre;
       tab-size: 2;
     }
@@ -269,14 +283,16 @@
     }
     .key-button kbd {
       display: grid;
-      width: 42px;
-      height: 42px;
+      width: 56px;
+      height: 56px;
       place-items: center;
       border-radius: 5px;
       background: var(--panel);
       color: var(--paper);
+      box-shadow: 0 5px 0 #060B17;
       font: 700 17px/1 var(--mono);
     }
+    .key-button:active kbd { transform: translateY(5px); box-shadow: none; }
     .key-button:hover kbd { background: #243453; color: var(--teal); }
     .run-scene {
       display: grid;
@@ -321,6 +337,18 @@
       color: #C2CAD8;
       font-size: 16px;
     }
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 28px;
+      padding: 24px max(24px, calc((100% - 1320px) / 2));
+      background: var(--night);
+      color: var(--muted);
+      font: 500 12px/1.5 var(--mono);
+    }
+    .site-footer a { color: var(--paper); text-underline-offset: 4px; }
+    .site-footer a:hover { color: var(--teal); }
     .copy-status {
       position: absolute;
       width: 1px;
@@ -359,19 +387,23 @@
       .hero-top { width: calc(100% - 40px); padding-top: 20px; }
       .brand { font-size: 17px; }
       .brand img { width: 32px; height: 32px; }
-      .hero-copy { width: calc(100% - 32px); margin-top: -8px; }
+      .hero-copy { width: calc(100% - 32px); margin-top: -8px; transform: translateY(-80px); }
       h1 { font-size: clamp(48px, 12.3vw, 60px); line-height: 1.02; letter-spacing: -.05em; }
       .headline-line { max-width: 360px; margin-inline: auto; }
       .hero-description { max-width: 330px; margin-top: 23px; font-size: 16px; }
       .try-button { min-height: 58px; margin-top: 23px; }
-      .city-art { height: 23%; min-height: 150px; }
+      .city-scene { height: 23%; }
+      .cat-art {
+        left: calc(76.53% - 14.08vh - 10px);
+        bottom: 13.5vh;
+      }
       .quiet-note { right: 16px; bottom: 18%; max-width: 240px; font-size: 10px; }
       .terminal-scene { min-height: 0; padding: 64px 16px 72px; }
-      .terminal-topline { min-height: 44px; padding-inline: 14px; }
       .terminal-code.mobile-state { font-size: 12px; }
       .terminal-controls { gap: 12px; margin-top: 22px; }
-      .key-button { gap: 7px; padding: 4px; font-size: 12px; }
-      .key-button kbd { width: 38px; height: 38px; font-size: 15px; }
+      .key-button { gap: 0; padding: 0; font-size: 12px; }
+      .key-button span { display: none; }
+      .key-button kbd { width: 56px; height: 56px; font-size: 17px; }
       .run-scene { min-height: 100svh; padding: 72px 20px; }
       .run-wrap h2 { margin-bottom: 28px; font-size: 48px; }
       .command-row { gap: 8px; min-height: 68px; }
@@ -383,7 +415,9 @@
       h1 { font-size: 46px; }
       .hero-description { max-width: 300px; }
       .command-row code { font-size: 11px; }
-      .key-button { gap: 4px; font-size: 11px; }
+    }
+    @media (max-width: 600px) {
+      .site-footer { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -402,6 +436,7 @@
           <img src="./logo.svg" width="32" height="32" alt="">
           <span>gh-tui</span>
         </a>
+        <a class="github-link" href="https://github.com/rouri404/gh-tui">GitHub</a>
       </header>
       <div class="hero-copy" id="top">
         <h1 id="hero-title">
@@ -413,45 +448,49 @@
         <p class="hero-description">A terminal queue for the work that is waiting, and the job that stopped.</p>
         <button class="try-button" type="button" data-action="try">Try it</button>
       </div>
-      <svg class="city-art" viewBox="0 0 1440 340" preserveAspectRatio="xMaxYMax slice" role="img" aria-labelledby="city-title city-description">
-        <title id="city-title">A quiet city at night</title>
-        <desc id="city-description">A cat watches one dark, outlined window among lit apartment windows.</desc>
-        <g class="city-buildings">
-          <path d="M0 170h172v170H0zM155 106h190v234H155zM329 148h147v192H329zM454 63h222v277H454zM654 144h169v196H654zM801 140h226v200H801zM1008 151h192v189h-192zM1183 117h257v223h-257z"/>
-          <path d="M0 169h173M155 105h191M329 147h148M454 62h223M654 143h170M801 139h227M1008 150h193M1183 116h257" class="city-roofs"/>
-        </g>
-        <g aria-hidden="true">
+      <div class="city-scene">
+        <svg class="city-art" viewBox="0 0 1440 340" preserveAspectRatio="none" role="group" aria-labelledby="city-title city-description">
+          <title id="city-title">A quiet city at night</title>
+          <desc id="city-description">Rows of lit apartment windows, with one outlined window dark.</desc>
+          <g class="city-buildings">
+            <rect x="0" y="170" width="172" height="170"/>
+            <rect x="155" y="106" width="190" height="234"/>
+            <rect x="329" y="148" width="147" height="192"/>
+            <rect x="454" y="63" width="222" height="277"/>
+            <rect x="654" y="144" width="169" height="196"/>
+            <rect x="801" y="140" width="226" height="200"/>
+            <rect x="1008" y="151" width="192" height="189"/>
+            <rect x="1183" y="117" width="257" height="223"/>
+          </g>
+          <g aria-hidden="true">
           <path class="lit-window" d="M24 196h14v22H24zM57 196h14v22H57zM91 196h14v22H91zM126 196h14v22h-14zM24 239h14v22H24zM57 239h14v22H57zM91 239h14v22H91zM126 239h14v22h-14zM24 282h14v22H24zM57 282h14v22H57zM91 282h14v22H91zM126 282h14v22h-14z"/>
           <path class="lit-window" d="M178 132h15v22h-15zM211 132h15v22h-15zM245 132h15v22h-15zM279 132h15v22h-15zM313 132h15v22h-15zM178 174h15v22h-15zM211 174h15v22h-15zM245 174h15v22h-15zM279 174h15v22h-15zM313 174h15v22h-15zM178 216h15v22h-15zM211 216h15v22h-15zM245 216h15v22h-15zM279 216h15v22h-15zM313 216h15v22h-15zM178 258h15v22h-15zM211 258h15v22h-15zM245 258h15v22h-15zM279 258h15v22h-15zM313 258h15v22h-15z"/>
           <path class="lit-window" d="M351 174h15v23h-15zM386 174h15v23h-15zM421 174h15v23h-15zM351 218h15v23h-15zM386 218h15v23h-15zM421 218h15v23h-15zM351 262h15v23h-15zM386 262h15v23h-15zM421 262h15v23h-15z"/>
           <path class="lit-window" d="M475 87h16v24h-16zM510 87h16v24h-16zM546 87h16v24h-16zM582 87h16v24h-16zM618 87h16v24h-16zM475 130h16v24h-16zM510 130h16v24h-16zM546 130h16v24h-16zM582 130h16v24h-16zM618 130h16v24h-16zM475 173h16v24h-16zM510 173h16v24h-16zM546 173h16v24h-16zM582 173h16v24h-16zM618 173h16v24h-16zM475 216h16v24h-16zM510 216h16v24h-16zM546 216h16v24h-16zM582 216h16v24h-16zM618 216h16v24h-16zM475 259h16v24h-16zM510 259h16v24h-16zM546 259h16v24h-16zM582 259h16v24h-16zM618 259h16v24h-16z"/>
           <path class="lit-window" d="M676 171h15v23h-15zM711 171h15v23h-15zM746 171h15v23h-15zM781 171h15v23h-15zM676 215h15v23h-15zM711 215h15v23h-15zM746 215h15v23h-15zM781 215h15v23h-15zM676 259h15v23h-15zM711 259h15v23h-15zM746 259h15v23h-15zM781 259h15v23h-15z"/>
           <path class="lit-window" d="M824 156h17v25h-17zM861 156h17v25h-17zM898 156h17v25h-17zM935 156h17v25h-17zM972 156h17v25h-17zM824 199h17v25h-17zM861 199h17v25h-17zM898 199h17v25h-17zM935 199h17v25h-17zM972 199h17v25h-17zM824 242h17v25h-17zM861 242h17v25h-17zM898 242h17v25h-17zM935 242h17v25h-17zM972 242h17v25h-17zM824 285h17v25h-17zM861 285h17v25h-17zM898 285h17v25h-17zM935 285h17v25h-17zM972 285h17v25h-17z"/>
-          <path class="lit-window" d="M1030 176h16v23h-16zM1067 176h16v23h-16zM1104 176h16v23h-16zM1141 176h16v23h-16zM1030 220h16v23h-16zM1067 220h16v23h-16zM1104 220h16v23h-16zM1141 220h16v23h-16zM1030 264h16v23h-16zM1067 264h16v23h-16zM1104 264h16v23h-16zM1141 264h16v23h-16z"/>
+          <path class="lit-window" d="M1030 176h16v23h-16zM1067 176h16v23h-16zM1104 176h16v23h-16zM1141 176h16v23h-16zM1030 220h16v23h-16zM1067 220h16v23h-16zM1141 220h16v23h-16zM1030 264h16v23h-16zM1067 264h16v23h-16zM1104 264h16v23h-16zM1141 264h16v23h-16z"/>
           <path class="lit-window" d="M1204 142h17v24h-17zM1243 142h17v24h-17zM1282 142h17v24h-17zM1321 142h17v24h-17zM1204 186h17v24h-17zM1243 186h17v24h-17zM1282 186h17v24h-17zM1321 186h17v24h-17zM1204 230h17v24h-17zM1243 230h17v24h-17zM1282 230h17v24h-17zM1321 230h17v24h-17zM1204 274h17v24h-17zM1243 274h17v24h-17zM1282 274h17v24h-17zM1321 274h17v24h-17z"/>
-        </g>
-        <g class="cat" transform="translate(346 12) scale(.62)">
-          <path class="cat-shape" d="M789 183c-25-5-34-21-29-38 4-14 20-23 36-15 9 4 12 12 11 20-8-6-18-3-19 5-1 7 7 12 19 12h28v-18c-10-9-15-22-12-36l8-33 25 20c13-6 29-6 42 0l24-20 9 35c3 13-2 25-12 34v18h39v24h-90v-17c-14 11-32 13-49 9-10-2-19-2-30 0z"/>
-          <path class="cat-shape" d="M839 177h18v29h-18zM902 177h18v29h-18z"/>
-          <ellipse class="cat-eye cat-blink" cx="858" cy="91" rx="3.5" ry="2"/>
-          <ellipse class="cat-eye cat-blink" cx="881" cy="91" rx="3.5" ry="2"/>
-          <path class="cat-mark" d="M846 102h34v34h-34z"/>
-          <image href="./logo.svg" x="846" y="102" width="34" height="34"/>
-        </g>
-        <g class="quiet-window" tabindex="0" role="button" aria-label="A dark window in the nightly job schedule" aria-describedby="quiet-note">
-          <rect class="dark-window" x="1101" y="221" width="25" height="32" rx="1"/>
-        </g>
-      </svg>
+          </g>
+          <g class="quiet-window" tabindex="0" role="button" aria-label="A dark window in the nightly job schedule" aria-describedby="quiet-note">
+            <rect class="dark-window" x="1102" y="203" width="34" height="50" rx="1"/>
+          </g>
+        </svg>
+        <svg class="cat-art" viewBox="0 0 160 250" role="img" aria-label="A pale cat sitting on a rooftop, facing the unlit window">
+          <path class="cat-shape" d="M49 247v-28c0-22 14-41 38-54-2-8-3-17-3-26L77 19l37 31c17-8 38-8 55 1l31-31-4 103c-1 32-20 51-51 57 23 13 35 31 35 54v13h-29v-23h-25v23H98v-23H77v23H49Zm12-32c-28 5-48-9-48-30 0-16 11-27 25-25 12 1 19 12 14 22-4 8-14 8-19 2-1 11 13 18 35 14l-7 17Z"/>
+          <g class="cat-eyes cat-blink" aria-hidden="true">
+            <text x="111" y="118">&gt;</text>
+            <text x="143" y="118">_</text>
+          </g>
+        </svg>
+      </div>
       <div class="quiet-note" id="quiet-note" role="status" hidden>nightly.yml. No run for 3 days.</div>
     </section>
 
     <section class="terminal-scene" id="terminal" aria-label="Interactive gh-tui sample queue">
       <div class="terminal-wrap">
         <div class="terminal-shell" tabindex="-1">
-          <div class="terminal-topline">
-            <span class="terminal-mark">&gt;_ gh-tui</span>
-            <span id="demo-position" aria-live="polite">1 / 6</span>
-          </div>
+          <span id="demo-position" class="copy-status" aria-live="polite">1 / 6</span>
           <div class="desktop-renders" id="desktop-states" aria-label="120 column terminal renders">
             <pre class="go-state desktop-state terminal-code" data-state="0">&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
@@ -733,6 +772,10 @@
       </div>
     </section>
   </main>
+  <footer class="site-footer">
+    <span>MIT License</span>
+    <a href="https://github.com/rouri404/gh-tui">https://github.com/rouri404/gh-tui</a>
+  </footer>
   <script src="./demo.js" defer></script>
 </body>
 </html>
