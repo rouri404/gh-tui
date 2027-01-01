@@ -29,7 +29,7 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		height int
 	}{
 		{class: "wide", width: 120, height: 25},
-		{class: "medium", width: 80, height: 24},
+		{class: "medium", width: 80, height: 25},
 		{class: "narrow", width: 60, height: 30},
 	}
 	var wideRender string
@@ -67,6 +67,9 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		want := terminalSGR.ReplaceAllString(rendered, "")
 		if got != want {
 			t.Errorf("%s terminal diverges from the %dx%d TUI render", sample.class, sample.width, sample.height)
+		}
+		if sample.class == "medium" && !strings.Contains(got, "scheduled run missing for 3d") {
+			t.Error("80-column sample must show the final queue reason")
 		}
 		if sample.class == "wide" {
 			wideRender = rendered

@@ -3,7 +3,7 @@
 ## Responsive terminal samples
 
 Each terminal sample is generated from the real TUI renderer and checked against
-it in `internal/ui/site_render_test.go`. Show 60x30 at up to 768px, 80x24 from
+it in `internal/ui/site_render_test.go`. Show 60x30 at up to 768px, 80x25 from
 769px through 1079px, and 120x25 from 1080px. At up to 600px, use a 9px
 JetBrains Mono font at its normal width and 16px page margins; do not scale
 horizontally, crop text, or add horizontal scrolling.
