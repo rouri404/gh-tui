@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -81,7 +82,7 @@ func renderWideQueue(m Model, items []domain.QueueItem) string {
 
 	list, selectedLine, itemRanges := renderList(m, items, listWidth)
 	list = scrollQueueLines(list, selectedLine, itemRanges, bodyHeight, m.theme)
-	preview := renderPreview(selectedItem(items, m.cursor), previewWidth, m.theme)
+	preview := compactLines(renderPreview(selectedItem(items, m.cursor), previewWidth, m.theme), bodyHeight)
 	brand := tuiWordmark(m.theme)
 	count := itemCount(len(items))
 	leftHeader := brand + strings.Repeat(" ", max(1, listWidth-lipgloss.Width(brand)-lipgloss.Width(count))) + count
@@ -440,7 +441,7 @@ func renderChecks(checks []domain.Check, width int, theme colorTheme) string {
 func renderDetail(m Model, items []domain.QueueItem) string {
 	width := m.width - 2
 	body := renderPreview(selectedItem(items, m.cursor), width, m.theme)
-	return renderPage(m, body, footerHints(m.theme,
+	return renderPage(m, compactLines(body, m.height-4), footerHints(m.theme,
 		[2]string{"esc", "back"}, [2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"}))
 }
 
@@ -890,4 +891,11 @@ func skipEscapeSequence(text string, i int) int {
 	default:
 		return i + 1
 	}
+}
+
+func compactLines(lines []string, height int) []string {
+	if len(lines) <= height {
+		return lines
+	}
+	return slices.DeleteFunc(slices.Clone(lines), func(line string) bool { return line == "" })
 }

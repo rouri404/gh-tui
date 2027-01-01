@@ -437,3 +437,33 @@ func updateText(model Model, text string) (Model, tea.Cmd) {
 	updated, cmd := model.Update(tea.KeyPressMsg{Text: text})
 	return updated.(Model), cmd
 }
+
+func TestFilterAndExitEdgeCases(t *testing.T) {
+	model := NewModel(demo.Queue())
+	model.width, model.height, model.cursor = 120, 30, 2
+
+	updated, _ := model.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
+	if got := updated.(Model).cursor; got != 2 {
+		t.Errorf("esc without a filter moved the cursor to %d", got)
+	}
+
+	model.filtering = true
+	updated, _ = model.Update(tea.PasteMsg{Content: "#42\n"})
+	if got := updated.(Model); got.filter != "#42" || len(got.visibleItems()) != 1 {
+		t.Errorf("pasted reference gave filter %q and %d items", got.filter, len(got.visibleItems()))
+	}
+
+	model.width, model.height = 40, 10
+	if _, command := model.Update(tea.KeyPressMsg{Code: 'q', Text: "q"}); command == nil {
+		t.Error("q did not quit on the too-small screen")
+	}
+}
+
+func TestShortDetailKeepsNextAction(t *testing.T) {
+	model := NewModel(demo.Queue())
+	model.width, model.height = 60, 15
+	model.cursor, model.screen = len(demo.Queue())-1, DetailScreen
+	if output := terminalSGR.ReplaceAllString(render(model), ""); !strings.Contains(output, "View workflow") {
+		t.Errorf("short workflow detail cut off the next action:\n%s", output)
+	}
+}

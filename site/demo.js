@@ -1,4 +1,13 @@
 (() => {
+  document.documentElement.classList.add("js");
+  const labels = [
+    "Limit login attempts, sample/api #42, review requested. Next: review.",
+    "Fix menu focus, sample/web #17, team review requested.",
+    "Switch blog font, demo/site #3, ready to merge.",
+    "Cache account lookups, sample/api #39, CI failed.",
+    "Document API timeouts, sample/docs #8, assigned to you.",
+    "nightly.yml, demo/backup, scheduled run missing for 3 days.",
+  ];
   const desktopStates = Array.from(document.querySelectorAll(".desktop-state"));
   const mobileStates = Array.from(document.querySelectorAll(".mobile-state"));
   const position = document.querySelector("#demo-position");
@@ -15,14 +24,20 @@
       states.forEach((state, stateIndex) => {
         const isVisible = visible && stateIndex === selected;
         state.hidden = !isVisible;
-        state.setAttribute("aria-hidden", String(!isVisible));
+        state.setAttribute("aria-hidden", "true");
       });
     }
-    position.textContent = `${selected + 1} / ${count}`;
+    position.textContent = `${selected + 1} of ${count}. ${labels[selected]}`;
   }
 
   function move(direction) {
     showState(selected + direction);
+  }
+
+  function terminalInView() {
+    const box = terminal.getBoundingClientRect();
+    const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+    return visible >= Math.min(box.height, innerHeight) * 0.5;
   }
 
   document.addEventListener("keydown", (event) => {
@@ -31,6 +46,7 @@
     if (key !== "j" && key !== "k" && key !== "g") return;
     if (event.target instanceof HTMLElement &&
         (event.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName))) return;
+    if (!terminalInView()) return;
     event.preventDefault();
     if (key === "j") move(1);
     if (key === "k") move(-1);
@@ -53,24 +69,10 @@
     });
   });
 
-  document.querySelector('[data-action="try"]').addEventListener("click", () => {
+  document.querySelector('[data-action="try"]').addEventListener("click", (event) => {
+    event.preventDefault();
     document.querySelector("#terminal").scrollIntoView({ behavior: "auto" });
     terminal.focus({ preventScroll: true });
-  });
-
-  const quietWindow = document.querySelector(".quiet-window");
-  const quietNote = document.querySelector("#quiet-note");
-  const revealQuietNote = () => { quietNote.hidden = false; };
-  const hideQuietNote = () => { quietNote.hidden = true; };
-  quietWindow.addEventListener("mouseenter", revealQuietNote);
-  quietWindow.addEventListener("mouseleave", hideQuietNote);
-  quietWindow.addEventListener("focus", revealQuietNote);
-  quietWindow.addEventListener("blur", hideQuietNote);
-  quietWindow.addEventListener("click", revealQuietNote);
-  quietWindow.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    revealQuietNote();
   });
 
   const copyStatus = document.querySelector("#copy-status");
@@ -80,9 +82,12 @@
       try {
         await navigator.clipboard.writeText(command);
         copyStatus.textContent = "Command copied.";
+        button.textContent = "Copied";
       } catch {
         copyStatus.textContent = "Copy failed. Select the command and copy it.";
+        button.textContent = "Select it";
       }
+      setTimeout(() => { button.textContent = "Copy"; }, 2000);
     });
   });
 

@@ -39,11 +39,11 @@ Use the icon beside the lowercase name `gh-tui` in JetBrains Mono Bold, with a
 
 | Context | Meaning | Hex |
 |---|---|---|
-| Page | Background | `#EEF1F4` |
-| Page | Text | `#14213D` |
-| Page | Secondary | `#4A566E` |
-| Page | Highlight | `#0F766E` |
-| Page | Failure | `#C2362B` |
+| Page | Background | `#0F1A33` |
+| Page | Text | `#E6EAF2` |
+| Page | Secondary | `#8A94A8` |
+| Page | Highlight | `#2DD4BF` |
+| Page | Failure | `#F87171` |
 | Terminal | Background | `#0B1020` |
 | Terminal | Text | `#E6EAF2` |
 | Terminal | Secondary | `#8A94A8` |
@@ -57,8 +57,8 @@ Use the icon beside the lowercase name `gh-tui` in JetBrains Mono Bold, with a
 | Light terminal | Success | `#166534` |
 | Light terminal | Secondary | `#4A566E` |
 
-In the TUI, use the terminal's default text color and background. Do not paint
-the background or force the primary text color. Pair every semantic color with
+In the TUI, use the terminal's default text color and background. Paint only the
+selected row's background, and do not force the primary text color. Pair every semantic color with
 a symbol or text label; color is never the only signal. Support 16-color
 terminals and `NO_COLOR`.
 
@@ -71,10 +71,6 @@ graphics and exceed 3:1.
 
 | Foreground | Background | Use | Contrast |
 |---|---|---|---:|
-| `#14213D` | `#EEF1F4` | Page text | 14.09:1 |
-| `#4A566E` | `#EEF1F4` | Page secondary | 6.51:1 |
-| `#0F766E` | `#EEF1F4` | Page highlight | 4.83:1 |
-| `#C2362B` | `#EEF1F4` | Page failure | 4.80:1 |
 | `#E6EAF2` | `#0B1020` | Terminal text | 15.70:1 |
 | `#8A94A8` | `#0B1020` | Terminal secondary | 6.20:1 |
 | `#2DD4BF` | `#0B1020` | Terminal highlight | 10.17:1 |

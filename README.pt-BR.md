@@ -12,7 +12,7 @@ Usa dados fictícios e não faz requisições de rede.
 </div>
 
 > [!NOTE]
-> Feito para o sorteio do GitHub Copilot Day (dezembro de 2026) com o GitHub Copilot Fusion.
+> Feito para o sorteio do GitHub Copilot Day (dezembro de 2026) com o GitHub Copilot Fusion. #CopilotFusionSweepstakes
 
 <img src="assets/screenshot.png" alt="gh-tui mostrando uma fila fictícia e uma execução de workflow que não aconteceu" width="100%">
 

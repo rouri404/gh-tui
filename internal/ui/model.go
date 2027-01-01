@@ -53,12 +53,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.PasteMsg:
 		if m.filtering {
-			m.filter += sanitizeText(msg.Content)
+			m.filter += sanitizeText(strings.Trim(msg.Content, "\r\n"))
 			m.cursor = 0
 		}
 	case tea.KeyPressMsg:
 		key := msg.String()
-		if key == "ctrl+c" {
+		if key == "ctrl+c" || (key == "q" && (m.width < 60 || m.height < 15)) {
 			return m, tea.Quit
 		}
 		if m.screen == HelpScreen {
@@ -101,8 +101,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case DetailScreen:
 				m.screen = QueueScreen
 			case QueueScreen:
-				m.filter = ""
-				m.cursor = 0
+				if m.filter != "" {
+					m.filter, m.cursor = "", 0
+				}
 			}
 		case "?":
 			m.helpReturnTo, m.screen = m.screen, HelpScreen
@@ -148,7 +149,7 @@ func (m Model) visibleItems() []domain.QueueItem {
 	items := make([]domain.QueueItem, 0, len(m.items))
 	for _, item := range m.items {
 		if m.filter != "" && !strings.Contains(
-			strings.ToLower(sanitizeText(item.Repository+" "+item.Title+" "+item.Reason)),
+			strings.ToLower(sanitizeText(itemReference(item)+" "+item.Title+" "+item.Reason)),
 			strings.ToLower(sanitizeText(m.filter)),
 		) {
 			continue

@@ -8,7 +8,7 @@ Offline queue demo
 
 - One queue screen with invented PR, issue, and workflow examples.
 - Keyboard navigation, selection preview, filtering and contextual help.
-- Four golden screen sizes: 60x15, 80x24, 120x40 and 200x60.
+- Golden screen sizes: 60x15, 80x24, 120x30, 120x40 and 200x60.
 - Responsive static landing page, published at
   https://rouri404.github.io/gh-tui/.
 - English and Brazilian Portuguese READMEs and MIT license.
