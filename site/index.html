@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An offline demo of a GitHub-themed terminal queue using fictional sample data.">
-  <meta name="theme-color" content="#EEF1F4">
+  <meta name="description" content="gh-tui is an offline demo of a terminal queue for GitHub work, built with fictional sample data.">
+  <meta name="theme-color" content="#0F1A33">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="gh-tui — GitHub queue demo">
-  <meta property="og:description" content="An offline demo of a GitHub-themed terminal queue using fictional sample data.">
+  <meta property="og:title" content="gh-tui — Know what went quiet">
+  <meta property="og:description" content="A terminal queue for GitHub work that is waiting, and jobs that stopped. Offline demo with sample data.">
   <meta property="og:url" content="https://rouri404.github.io/gh-tui/">
   <meta property="og:image" content="https://rouri404.github.io/gh-tui/queue-preview.svg">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <title>gh-tui — GitHub queue demo</title>
+  <title>gh-tui — Know what needs you</title>
   <style>
     @font-face {
       font-family: "Bricolage Grotesque";
@@ -28,392 +28,711 @@
       font-display: swap;
     }
     :root {
-      color-scheme: light;
-      --page: #EEF1F4;
-      --ink: #14213D;
-      --muted: #4A566E;
-      --teal: #0F766E;
-      --red: #C2362B;
-      --terminal: #0B1020;
-      --terminal-text: #E6EAF2;
-      --tui-teal: #2DD4BF;
-      --tui-amber: #F0C674;
-      --tui-red: #F87171;
-      --tui-green: #86EFAC;
-      --tui-gray: #8A94A8;
-      --text-font: "Bricolage Grotesque", sans-serif;
-      --code-font: "JetBrains Mono", monospace;
+      color-scheme: dark;
+      --sky: #0F1A33;
+      --night: #0B1020;
+      --panel: #14213D;
+      --paper: #E6EAF2;
+      --muted: #8A94A8;
+      --teal: #2DD4BF;
+      --amber: #F0C674;
+      --red: #F87171;
+      --green: #86EFAC;
+      --divider: #33405C;
+      --display: "Bricolage Grotesque", sans-serif;
+      --mono: "JetBrains Mono", monospace;
+      background: var(--sky);
+      color: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
     }
     * { box-sizing: border-box; }
-    html { background: var(--page); }
+    html {
+      min-width: 320px;
+      background: var(--sky);
+    }
     body {
+      min-width: 320px;
       margin: 0;
-      background: var(--page);
-      color: var(--ink);
-      font: 17px/1.5 var(--text-font);
+      background: var(--sky);
+      color: var(--paper);
+      font: 400 17px/1.5 var(--display);
     }
-    a { color: var(--teal); text-underline-offset: 8px; }
-    a:hover { color: var(--ink); }
-    a:focus-visible {
-      outline: 2px solid var(--teal);
-      outline-offset: 8px;
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 5px;
     }
-    .container {
-      width: min(1080px, calc(100% - 48px));
-      margin-inline: auto;
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--sky);
     }
-    .top {
+    .hero::after {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      opacity: .09;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.26'/%3E%3C/svg%3E");
+    }
+    .hero-top {
+      position: relative;
+      z-index: 3;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-block: 24px;
-      border-bottom: 1px solid var(--muted);
+      width: min(1440px, calc(100% - 64px));
+      margin-inline: auto;
+      padding-top: 28px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      color: var(--ink);
-      font-family: var(--code-font);
-      font-size: 22px;
-      font-weight: 700;
+      color: var(--paper);
+      font: 700 20px/1 var(--mono);
       text-decoration: none;
     }
-    .brand img {
-      display: block;
-      width: 32px;
-      height: 32px;
+    .brand img { display: block; width: 32px; height: 32px; }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      align-self: center;
+      width: min(1300px, calc(100% - 48px));
+      margin: -32px auto 0;
+      text-align: center;
     }
-    .source-link { font-size: 14px; }
-    code { font-family: var(--code-font); }
-    h1, h2, p, figure { margin: 0; }
-    .intro { padding-block: 96px 48px; }
     h1 {
-      max-width: 1080px;
-      font-size: 56px;
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
+      margin: 0;
+      font: 700 clamp(48px, min(7vw, 12vh), 140px)/.96 var(--display);
+      letter-spacing: -.055em;
       text-wrap: balance;
     }
-    .intro p {
-      margin-top: 24px;
-      color: var(--muted);
-      font-size: 17px;
+    .headline-line { display: block; }
+    .quiet-word { position: relative; display: inline-block; }
+    .quiet-underline {
+      position: absolute;
+      right: -2%;
+      bottom: -.16em;
+      left: -1%;
+      width: 104%;
+      height: .16em;
+      overflow: visible;
+      pointer-events: none;
     }
-    .timeline { padding-bottom: 48px; }
-    .timeline svg {
-      display: block;
+    .quiet-underline path {
+      fill: none;
+      stroke: var(--teal);
+      stroke-linecap: round;
+      stroke-width: 7;
+      vector-effect: non-scaling-stroke;
+    }
+    .hero-description {
+      max-width: 650px;
+      margin: 30px auto 0;
+      color: #C2CAD8;
+      font-size: clamp(16px, 1.55vw, 21px);
+      line-height: 1.45;
+      text-wrap: balance;
+    }
+    .try-button {
+      min-width: 170px;
+      min-height: 62px;
+      margin-top: 28px;
+      padding: 14px 34px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--teal);
+      box-shadow: 0 5px 0 #0F766E;
+      color: #0B1020;
+      cursor: pointer;
+      font: 700 18px/1 var(--display);
+    }
+    .try-button:hover { background: #65E6D4; }
+    .try-button:active { transform: translateY(5px); box-shadow: none; }
+    .city-art {
+      position: absolute;
+      z-index: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      height: auto;
+      height: 35%;
+      min-height: 190px;
     }
-    .timeline-days {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
-      text-align: center;
+    .city-buildings { fill: #101A32; }
+    .city-roofs { fill: none; stroke: #263552; stroke-width: 2; }
+    .lit-window {
+      fill: var(--amber);
+      animation: window-dim 5.8s ease-in-out infinite alternate;
     }
-    .timeline-expected {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
-      text-align: right;
+    .lit-window:nth-of-type(3n) { animation-delay: -2.1s; }
+    .lit-window:nth-of-type(4n) { animation-delay: -3.7s; }
+    .dark-window {
+      fill: #101A32;
+      stroke: var(--amber);
+      stroke-dasharray: 5 5;
+      stroke-width: 3;
     }
-    .timeline-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px 24px;
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 14px;
+    .cat-shape { fill: #090F20; }
+    .cat-eye { fill: var(--amber); transform-box: fill-box; transform-origin: center; }
+    .cat-blink { animation: cat-blink 6.2s linear infinite; }
+    .cat-mark { fill: var(--paper); }
+    .quiet-window { cursor: help; }
+    .quiet-window:focus { outline: none; }
+    .quiet-window:focus .dark-window, .quiet-window:hover .dark-window {
+      stroke: var(--teal);
+      stroke-dasharray: none;
     }
-    .sample-note { color: var(--teal); }
-    .terminal {
-      overflow: hidden;
+    .quiet-note {
+      position: absolute;
+      z-index: 4;
+      right: max(7%, calc((100% - 1440px) / 2 + 16%));
+      bottom: 20%;
+      padding: 10px 14px;
       border-radius: 4px;
-      background: var(--terminal);
-      color: var(--terminal-text);
+      background: var(--paper);
+      color: var(--night);
+      font: 600 12px/1.4 var(--mono);
+      box-shadow: 0 8px 30px #0006;
     }
-    .terminal pre {
-      width: max-content;
-      margin: 0;
-      padding: 16px 0;
-      color: inherit;
-      font: 14px/1.5 var(--code-font);
-      white-space: pre;
+    .quiet-note[hidden] { display: none; }
+    .terminal-scene {
+      display: grid;
+      align-content: center;
+      min-height: 100svh;
+      padding: 76px 24px;
+      background: #0D172E;
     }
-    .terminal .wide,
-    .terminal .medium,
-    .terminal .narrow { display: none; }
-    .term-bold { font-weight: 700; }
-    .term-teal { color: var(--tui-teal); }
-    .term-amber { color: var(--tui-amber); }
-    .term-red { color: var(--tui-red); }
-    .term-green { color: var(--tui-green); }
-    .term-gray { color: var(--tui-gray); }
-    .term-divider { color: #33405C; }
-    .term-selection { background-color: #1A2440; }
-    .term-selection-light { background-color: #DCE3EA; }
-    .term-symbol {
-      display: inline-block;
-      width: 1ch;
-      text-align: center;
+    .terminal-wrap { width: min(1320px, 100%); margin-inline: auto; }
+    .terminal-shell {
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--night);
+      box-shadow: 0 28px 80px #05091680;
     }
-    .terminal-caption {
+    .terminal-topline {
       display: flex;
-      justify-content: flex-end;
-      padding-top: 16px;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 22px;
+      background: #121B31;
       color: var(--muted);
+      font: 600 12px/1 var(--mono);
+    }
+    .terminal-mark { color: var(--paper); }
+    .terminal-code {
+      width: max-content;
+      max-width: 100%;
+      margin-inline: auto;
+      padding: 22px 16px 24px;
+      overflow: hidden;
+      color: var(--paper);
+      font: 400 clamp(10px, .9vw, 14px)/1.39 var(--mono);
+      white-space: pre;
+      tab-size: 2;
+    }
+    .go-state[hidden] { display: none !important; }
+    .term-symbol { display: inline-block; width: 1ch; text-align: center; }
+    .term-teal { color: var(--teal); }
+    .term-amber { color: var(--amber); }
+    .term-red { color: var(--red); }
+    .term-green { color: var(--green); }
+    .term-gray { color: var(--muted); }
+    .term-divider { color: var(--divider); }
+    .term-selection { background: #1A2440; }
+    .term-selection-light { background: #DCE3EA; color: #14213D; }
+    .term-bold { font-weight: 700; }
+    .terminal-controls {
+      display: flex;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 38px);
+      margin-top: 28px;
+    }
+    .key-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
       font-size: 14px;
     }
-    .sr-only {
+    .key-button kbd {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 5px;
+      background: var(--panel);
+      color: var(--paper);
+      font: 700 17px/1 var(--mono);
+    }
+    .key-button:hover kbd { background: #243453; color: var(--teal); }
+    .run-scene {
+      display: grid;
+      align-content: center;
+      min-height: 100svh;
+      padding: 96px 24px;
+      background: var(--sky);
+    }
+    .run-wrap { width: min(980px, 100%); margin-inline: auto; }
+    .run-wrap h2 {
+      margin: 0 0 34px;
+      font: 700 clamp(42px, 6vw, 82px)/1 var(--display);
+      letter-spacing: -.045em;
+    }
+    .command-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 76px;
+      padding: 14px 0;
+    }
+    .command-row code {
+      color: var(--paper);
+      font: 500 clamp(13px, 1.5vw, 18px)/1.5 var(--mono);
+      overflow-wrap: anywhere;
+    }
+    .copy-button {
+      flex: 0 0 auto;
+      min-width: 78px;
+      min-height: 42px;
+      border: 1px solid #53627C;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--paper);
+      cursor: pointer;
+      font: 600 13px/1 var(--mono);
+    }
+    .copy-button:hover { border-color: var(--teal); color: var(--teal); }
+    .run-note {
+      margin: 38px 0 0;
+      color: #C2CAD8;
+      font-size: 16px;
+    }
+    .copy-status {
       position: absolute;
       width: 1px;
       height: 1px;
       padding: 0;
-      margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
-      border: 0;
+      clip-path: inset(50%);
     }
-    .section { padding-block: 96px 48px; }
-    h2 {
-      margin-bottom: 24px;
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1.15;
+    @keyframes window-dim {
+      0%, 68%, 100% { opacity: 1; }
+      76%, 84% { opacity: .58; }
     }
-    .lists {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
+    @keyframes cat-blink {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(.12); }
     }
-    .list-title {
-      margin-bottom: 24px;
-      font-size: 22px;
-      font-weight: 700;
+    @media (max-width: 1080px) {
+      .desktop-renders { display: none; }
+      .mobile-renders { display: block; }
+      .terminal-code.mobile-state {
+        width: 40ch;
+        max-width: 100%;
+        padding-inline: 0;
+        font-size: 12px;
+        line-height: 1.42;
+      }
+      .terminal-shell { padding-inline: clamp(14px, 4vw, 28px); }
     }
-    ul { margin: 0; padding: 0; list-style: none; }
-    li {
-      padding-block: 16px;
-      border-top: 1px solid var(--muted);
-      color: var(--muted);
-    }
-    .install {
-      padding-top: 48px;
-      border-top: 1px solid var(--muted);
-    }
-    .install h2 { margin-bottom: 24px; }
-    .commands {
-      margin: 0;
-      color: var(--teal);
-      font: 14px/1.8 var(--code-font);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      padding-block: 48px 24px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    footer a { color: var(--ink); }
-    @media (max-width: 768px) {
-      .terminal .narrow { display: block; }
-      .terminal-caption { justify-content: flex-start; }
-      .lists { grid-template-columns: 1fr; gap: 48px; }
-      footer { flex-direction: column; }
-    }
-    @media (min-width: 769px) and (max-width: 1079px) {
-      .terminal .narrow { display: none; }
-      .terminal .medium { display: block; }
-    }
-    @media (min-width: 1080px) {
-      .terminal .wide { display: block; }
+    @media (min-width: 1081px) {
+      .mobile-renders { display: none; }
+      .desktop-renders { display: block; }
     }
     @media (max-width: 600px) {
-      .container { width: calc(100% - 32px); }
-      .intro { padding-block: 48px; }
-      h1 { font-size: 40px; }
-      .section { padding-block: 48px; }
-      .install { padding-top: 48px; }
-      footer { padding-top: 48px; }
-      .terminal pre.narrow { font-size: 9px; }
-      .timeline svg { height: 96px; }
+      .hero-top { width: calc(100% - 40px); padding-top: 20px; }
+      .brand { font-size: 17px; }
+      .brand img { width: 32px; height: 32px; }
+      .hero-copy { width: calc(100% - 32px); margin-top: -8px; }
+      h1 { font-size: clamp(48px, 12.3vw, 60px); line-height: 1.02; letter-spacing: -.05em; }
+      .headline-line { max-width: 360px; margin-inline: auto; }
+      .hero-description { max-width: 330px; margin-top: 23px; font-size: 16px; }
+      .try-button { min-height: 58px; margin-top: 23px; }
+      .city-art { height: 23%; min-height: 150px; }
+      .quiet-note { right: 16px; bottom: 18%; max-width: 240px; font-size: 10px; }
+      .terminal-scene { min-height: 0; padding: 64px 16px 72px; }
+      .terminal-topline { min-height: 44px; padding-inline: 14px; }
+      .terminal-code.mobile-state { font-size: 12px; }
+      .terminal-controls { gap: 12px; margin-top: 22px; }
+      .key-button { gap: 7px; padding: 4px; font-size: 12px; }
+      .key-button kbd { width: 38px; height: 38px; font-size: 15px; }
+      .run-scene { min-height: 100svh; padding: 72px 20px; }
+      .run-wrap h2 { margin-bottom: 28px; font-size: 48px; }
+      .command-row { gap: 8px; min-height: 68px; }
+      .command-row code { font-size: 12px; }
+      .copy-button { min-width: 66px; min-height: 40px; font-size: 12px; }
+      .run-note { margin-top: 34px; font-size: 15px; }
+    }
+    @media (max-width: 370px) {
+      h1 { font-size: 46px; }
+      .hero-description { max-width: 300px; }
+      .command-row code { font-size: 11px; }
+      .key-button { gap: 4px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="container top">
-    <a class="brand" href="./" aria-label="gh-tui home">
-      <img src="./logo.svg" alt="">
-      <span>gh-tui</span>
-    </a>
-    <a class="source-link" href="https://github.com/rouri404/gh-tui">Source</a>
-  </header>
   <main>
-    <section class="container intro" aria-labelledby="page-title">
-      <h1 id="page-title">Know what needs you. Spot what went quiet.</h1>
-      <p>An offline demo of a GitHub-themed queue using fictional data.</p>
-    </section>
-
-    <figure class="container timeline" aria-labelledby="timeline-caption">
-      <svg viewBox="0 0 1080 160" preserveAspectRatio="none" role="img" aria-labelledby="timeline-title timeline-description">
-        <title id="timeline-title">Sample scheduled run timeline</title>
-        <desc id="timeline-description">Five sample runs from Monday through Friday, followed by a dashed empty slot.</desc>
-        <line x1="48" y1="80" x2="1032" y2="80" stroke="var(--ink)" stroke-opacity=".24" stroke-width="3"/>
-        <rect x="82" y="61" width="16" height="38" fill="var(--ink)"/>
-        <rect x="262" y="61" width="16" height="38" fill="var(--ink)"/>
-        <rect x="442" y="61" width="16" height="38" fill="var(--ink)"/>
-        <rect x="622" y="61" width="16" height="38" fill="var(--ink)"/>
-        <rect x="802" y="61" width="16" height="38" fill="var(--ink)"/>
-        <rect x="984" y="30" width="12" height="100" fill="none" stroke="var(--teal)" stroke-width="6" stroke-dasharray="14 9"/>
+    <section class="hero" aria-labelledby="hero-title">
+      <header class="hero-top">
+        <a class="brand" href="#top" aria-label="gh-tui home">
+          <img src="./logo.svg" width="32" height="32" alt="">
+          <span>gh-tui</span>
+        </a>
+      </header>
+      <div class="hero-copy" id="top">
+        <h1 id="hero-title">
+          <span class="headline-line">Know what needs you.</span>
+          <span class="headline-line">Spot what went <span class="quiet-word">quiet.
+            <svg class="quiet-underline" viewBox="0 0 220 18" aria-hidden="true"><path d="M4 13C48 2 89 18 129 8S185 3 216 7"/></svg>
+          </span></span>
+        </h1>
+        <p class="hero-description">A terminal queue for the work that is waiting, and the job that stopped.</p>
+        <button class="try-button" type="button" data-action="try">Try it</button>
+      </div>
+      <svg class="city-art" viewBox="0 0 1440 340" preserveAspectRatio="xMaxYMax slice" role="img" aria-labelledby="city-title city-description">
+        <title id="city-title">A quiet city at night</title>
+        <desc id="city-description">A cat watches one dark, outlined window among lit apartment windows.</desc>
+        <g class="city-buildings">
+          <path d="M0 170h172v170H0zM155 106h190v234H155zM329 148h147v192H329zM454 63h222v277H454zM654 144h169v196H654zM801 140h226v200H801zM1008 151h192v189h-192zM1183 117h257v223h-257z"/>
+          <path d="M0 169h173M155 105h191M329 147h148M454 62h223M654 143h170M801 139h227M1008 150h193M1183 116h257" class="city-roofs"/>
+        </g>
+        <g aria-hidden="true">
+          <path class="lit-window" d="M24 196h14v22H24zM57 196h14v22H57zM91 196h14v22H91zM126 196h14v22h-14zM24 239h14v22H24zM57 239h14v22H57zM91 239h14v22H91zM126 239h14v22h-14zM24 282h14v22H24zM57 282h14v22H57zM91 282h14v22H91zM126 282h14v22h-14z"/>
+          <path class="lit-window" d="M178 132h15v22h-15zM211 132h15v22h-15zM245 132h15v22h-15zM279 132h15v22h-15zM313 132h15v22h-15zM178 174h15v22h-15zM211 174h15v22h-15zM245 174h15v22h-15zM279 174h15v22h-15zM313 174h15v22h-15zM178 216h15v22h-15zM211 216h15v22h-15zM245 216h15v22h-15zM279 216h15v22h-15zM313 216h15v22h-15zM178 258h15v22h-15zM211 258h15v22h-15zM245 258h15v22h-15zM279 258h15v22h-15zM313 258h15v22h-15z"/>
+          <path class="lit-window" d="M351 174h15v23h-15zM386 174h15v23h-15zM421 174h15v23h-15zM351 218h15v23h-15zM386 218h15v23h-15zM421 218h15v23h-15zM351 262h15v23h-15zM386 262h15v23h-15zM421 262h15v23h-15z"/>
+          <path class="lit-window" d="M475 87h16v24h-16zM510 87h16v24h-16zM546 87h16v24h-16zM582 87h16v24h-16zM618 87h16v24h-16zM475 130h16v24h-16zM510 130h16v24h-16zM546 130h16v24h-16zM582 130h16v24h-16zM618 130h16v24h-16zM475 173h16v24h-16zM510 173h16v24h-16zM546 173h16v24h-16zM582 173h16v24h-16zM618 173h16v24h-16zM475 216h16v24h-16zM510 216h16v24h-16zM546 216h16v24h-16zM582 216h16v24h-16zM618 216h16v24h-16zM475 259h16v24h-16zM510 259h16v24h-16zM546 259h16v24h-16zM582 259h16v24h-16zM618 259h16v24h-16z"/>
+          <path class="lit-window" d="M676 171h15v23h-15zM711 171h15v23h-15zM746 171h15v23h-15zM781 171h15v23h-15zM676 215h15v23h-15zM711 215h15v23h-15zM746 215h15v23h-15zM781 215h15v23h-15zM676 259h15v23h-15zM711 259h15v23h-15zM746 259h15v23h-15zM781 259h15v23h-15z"/>
+          <path class="lit-window" d="M824 156h17v25h-17zM861 156h17v25h-17zM898 156h17v25h-17zM935 156h17v25h-17zM972 156h17v25h-17zM824 199h17v25h-17zM861 199h17v25h-17zM898 199h17v25h-17zM935 199h17v25h-17zM972 199h17v25h-17zM824 242h17v25h-17zM861 242h17v25h-17zM898 242h17v25h-17zM935 242h17v25h-17zM972 242h17v25h-17zM824 285h17v25h-17zM861 285h17v25h-17zM898 285h17v25h-17zM935 285h17v25h-17zM972 285h17v25h-17z"/>
+          <path class="lit-window" d="M1030 176h16v23h-16zM1067 176h16v23h-16zM1104 176h16v23h-16zM1141 176h16v23h-16zM1030 220h16v23h-16zM1067 220h16v23h-16zM1104 220h16v23h-16zM1141 220h16v23h-16zM1030 264h16v23h-16zM1067 264h16v23h-16zM1104 264h16v23h-16zM1141 264h16v23h-16z"/>
+          <path class="lit-window" d="M1204 142h17v24h-17zM1243 142h17v24h-17zM1282 142h17v24h-17zM1321 142h17v24h-17zM1204 186h17v24h-17zM1243 186h17v24h-17zM1282 186h17v24h-17zM1321 186h17v24h-17zM1204 230h17v24h-17zM1243 230h17v24h-17zM1282 230h17v24h-17zM1321 230h17v24h-17zM1204 274h17v24h-17zM1243 274h17v24h-17zM1282 274h17v24h-17zM1321 274h17v24h-17z"/>
+        </g>
+        <g class="cat" transform="translate(346 12) scale(.62)">
+          <path class="cat-shape" d="M789 183c-25-5-34-21-29-38 4-14 20-23 36-15 9 4 12 12 11 20-8-6-18-3-19 5-1 7 7 12 19 12h28v-18c-10-9-15-22-12-36l8-33 25 20c13-6 29-6 42 0l24-20 9 35c3 13-2 25-12 34v18h39v24h-90v-17c-14 11-32 13-49 9-10-2-19-2-30 0z"/>
+          <path class="cat-shape" d="M839 177h18v29h-18zM902 177h18v29h-18z"/>
+          <ellipse class="cat-eye cat-blink" cx="858" cy="91" rx="3.5" ry="2"/>
+          <ellipse class="cat-eye cat-blink" cx="881" cy="91" rx="3.5" ry="2"/>
+          <path class="cat-mark" d="M846 102h34v34h-34z"/>
+          <image href="./logo.svg" x="846" y="102" width="34" height="34"/>
+        </g>
+        <g class="quiet-window" tabindex="0" role="button" aria-label="A dark window in the nightly job schedule" aria-describedby="quiet-note">
+          <rect class="dark-window" x="1101" y="221" width="25" height="32" rx="1"/>
+        </g>
       </svg>
-      <div class="timeline-days">
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-        <span></span>
-      </div>
-      <p class="timeline-expected"><span class="sample-note">Example:</span> Expected 02:00 UTC. No run.</p>
-      <figcaption class="timeline-meta" id="timeline-caption">
-        <span class="sample-note">Sample data</span>
-        <span>Planned: silent schedule detection</span>
-      </figcaption>
-    </figure>
+      <div class="quiet-note" id="quiet-note" role="status" hidden>nightly.yml. No run for 3 days.</div>
+    </section>
 
-    <figure class="container" aria-describedby="terminal-description">
-      <div class="terminal">
-        <pre class="wide"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                      6 items  <span class="term-divider">│</span>  <span class="term-teal">2 waiting</span>   <span class="term-red">1 blocked</span>   <span class="term-amber">1 silent</span>
-                                                                         <span class="term-divider">│</span>
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-bold">nightly.yml</span>
-   <span class="term-bold">Limit login attempts</span>                                             <span class="term-gray">2d</span>   <span class="term-divider">│</span>  demo/backup · main
-   <span class="term-gray">sample/api #42 · </span><span class="term-gray">review requested</span>                                     <span class="term-divider">│</span>
-   <span class="term-bold">Fix menu focus</span>                                                   <span class="term-gray">5h</span>   <span class="term-divider">│</span>  <span class="term-amber term-bold">NO RUN FOR 3 DAYS</span>
-   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                                <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>  Mon   Tue   Wed   Thu   Fri   Sat
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-amber">┌┐</span>    <span class="term-amber">┌┐</span>    <span class="term-amber">┌┐</span>
-   <span class="term-bold">Switch blog font</span>                                                 <span class="term-gray">1d</span>   <span class="term-divider">│</span>  <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-amber">└┘</span>    <span class="term-amber">└┘</span>    <span class="term-amber">└┘</span>
-   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>                       <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>  <span class="term-gray">Expected   </span>daily, 02:00 UTC
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-gray">Last run   </span>Wednesday
-   <span class="term-bold">Cache account lookups</span>                                            <span class="term-gray">3d</span>   <span class="term-divider">│</span>
-   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>                         <span class="term-divider">│</span>  The nightly backup has not started on its
-                                                                         <span class="term-divider">│</span>  expected schedule.
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>
-   <span class="term-bold">Document API timeouts</span>                                            <span class="term-gray">9d</span>   <span class="term-divider">│</span>  <span class="term-teal">Next: </span>View workflow
-   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                                      <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>
- <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">nightly.yml</span><span class="term-selection">                                                      </span><span class="term-gray term-selection">3d</span><span class="term-selection"> </span>  <span class="term-divider">│</span>
- <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">demo/backup · </span><span class="term-gray term-selection">scheduled </span><span class="term-amber term-selection">run missing</span><span class="term-selection">                                 </span>  <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
-                                                                         <span class="term-divider">│</span>
+    <section class="terminal-scene" id="terminal" aria-label="Interactive gh-tui sample queue">
+      <div class="terminal-wrap">
+        <div class="terminal-shell" tabindex="-1">
+          <div class="terminal-topline">
+            <span class="terminal-mark">&gt;_ gh-tui</span>
+            <span id="demo-position" aria-live="polite">1 / 6</span>
+          </div>
+          <div class="desktop-renders" id="desktop-states" aria-label="120 column terminal renders">
+            <pre class="go-state desktop-state terminal-code" data-state="0">&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Limit&#32;login&#32;attempts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">2d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray term-selection">review&#32;requested</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;sample/api&#32;#42&#32;·&#32;<span class="term-teal">Next:&#32;</span>Review
+&#32;&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">5h</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">2d&#32;·&#32;+184&#32;-32&#32;·&#32;6&#32;files</span>
+&#32;&#32;&#32;<span class="term-gray">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray">team&#32;review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Checks&#32;<span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">review&#32;requested</span>
+&#32;<span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">1d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Blocks&#32;repeated&#32;login&#32;attempts&#32;after&#32;a
+&#32;&#32;&#32;<span class="term-gray">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;short&#32;burst.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#39&#32;·&#32;</span><span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">9d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray">assigned&#32;to&#32;you</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">nightly.yml</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">demo/backup&#32;·&#32;</span><span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 
- <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-        <pre class="medium"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                              6 items
+            <pre class="go-state desktop-state terminal-code" data-state="1" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>
+&#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray">review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;sample/web&#32;#17&#32;·&#32;<span class="term-teal">Next:&#32;</span>Review
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Fix&#32;menu&#32;focus</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">5h</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">5h&#32;·&#32;+28&#32;-11&#32;·&#32;2&#32;files</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray term-selection">team&#32;review&#32;requested</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Checks&#32;<span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-gray"><span class="term-symbol">○</span></span>&#32;·&#32;1&#32;running
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">team&#32;review&#32;requested</span>
+&#32;<span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">1d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Restores&#32;keyboard&#32;focus&#32;when&#32;the&#32;navigation
+&#32;&#32;&#32;<span class="term-gray">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;menu&#32;closes.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#39&#32;·&#32;</span><span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">9d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray">assigned&#32;to&#32;you</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">nightly.yml</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">demo/backup&#32;·&#32;</span><span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
- <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">Limit login attempts</span><span class="term-selection">                                                     </span><span class="term-gray term-selection">2d</span><span class="term-selection"> </span>
- <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">sample/api #42 · </span><span class="term-gray term-selection">review requested</span><span class="term-selection">                                           </span>
-   <span class="term-bold">Fix menu focus</span>                                                           <span class="term-gray">5h</span> 
-   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                                      
-
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────────────────────────</span>
-   <span class="term-bold">Switch blog font</span>                                                         <span class="term-gray">1d</span> 
-   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>                             
-
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────────────────────────</span>
-   <span class="term-bold">Cache account lookups</span>                                                    <span class="term-gray">3d</span> 
-   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>                               
-
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
-   <span class="term-bold">Document API timeouts</span>                                                    <span class="term-gray">9d</span> 
-   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                                            
-
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
-   <span class="term-bold">nightly.yml</span>                                                              <span class="term-gray">3d</span> 
-   <span class="term-gray">demo/backup · </span><span class="term-gray">scheduled </span><span class="term-amber">run missing</span>                                         
-
- <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-        <pre class="narrow"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                          6 items
+            <pre class="go-state desktop-state terminal-code" data-state="2" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>
+&#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray">review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;demo/site&#32;#3&#32;·&#32;<span class="term-teal">Next:&#32;</span>Merge
+&#32;&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">5h</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">1d&#32;·&#32;+9&#32;-4&#32;·&#32;1&#32;files</span>
+&#32;&#32;&#32;<span class="term-gray">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray">team&#32;review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Checks&#32;<span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;…
+&#32;</span><span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Switch&#32;blog&#32;font</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">1d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Changes&#32;the&#32;article&#32;font&#32;to&#32;improve&#32;reading
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray term-selection">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;on&#32;small&#32;screens.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#39&#32;·&#32;</span><span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">9d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray">assigned&#32;to&#32;you</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">nightly.yml</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">demo/backup&#32;·&#32;</span><span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────</span>
- <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">Limit login attempts</span><span class="term-selection">                                 </span><span class="term-gray term-selection">2d</span><span class="term-selection"> </span>
- <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">sample/api #42 · </span><span class="term-gray term-selection">review requested</span><span class="term-selection">                       </span>
-   <span class="term-bold">Fix menu focus</span>                                       <span class="term-gray">5h</span> 
-   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                  
-
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────</span>
-   <span class="term-bold">Switch blog font</span>                                     <span class="term-gray">1d</span> 
-   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>         
-
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────</span>
-   <span class="term-bold">Cache account lookups</span>                                <span class="term-gray">3d</span> 
-   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>           
-
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────</span>
-   <span class="term-bold">Document API timeouts</span>                                <span class="term-gray">9d</span> 
-   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                        
-
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────</span>
-   <span class="term-bold">nightly.yml</span>                                          <span class="term-gray">3d</span> 
-   <span class="term-gray">demo/backup · </span><span class="term-gray">scheduled </span><span class="term-amber">run missing</span>                     
-
-
-
-
-
-
- <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-      </div>
-      <p class="sr-only" id="terminal-description">Fictional six-item GitHub-themed queue. Waiting for you: sample/api pull request 42, “Limit login attempts”; sample/web pull request 17, “Fix menu focus”. Ready to merge: demo/site pull request 3, “Switch blog font”. Your pull requests blocked: sample/api pull request 39, “Cache account lookups”, CI failed: integration-check. Assigned to you: sample/docs issue 8, “Document API timeouts”. Quietly stalled: demo/backup nightly.yml, scheduled run missing for 3 days. Use j/k or arrows to move, g/G for the first or last item, Enter to open, / to filter, Esc to clear, ? for help, and q or Ctrl+C to quit.</p>
-      <figcaption class="terminal-caption">Sample data</figcaption>
-    </figure>
+            <pre class="go-state desktop-state terminal-code" data-state="3" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>
+&#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray">review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;sample/api&#32;#39&#32;·&#32;<span class="term-teal">Next:&#32;</span>View&#32;failure
+&#32;&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">5h</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">3d&#32;·&#32;+102&#32;-18&#32;·&#32;4&#32;files</span>
+&#32;&#32;&#32;<span class="term-gray">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray">team&#32;review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Checks&#32;<span class="term-green"><span class="term-symbol">✓</span></span><span class="term-green"><span class="term-symbol">✓</span></span><span class="term-red"><span class="term-symbol">✗</span></span><span class="term-green"><span class="term-symbol">✓</span></span>&#32;·&#32;failed:&#32;<span class="term-red">integration-check</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-red">CI&#32;f…
+&#32;</span><span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">1d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;A&#32;sample&#32;integration&#32;check&#32;fails
+&#32;&#32;&#32;<span class="term-gray">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;intermittently.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Cache&#32;account&#32;lookups</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">sample/api&#32;#39&#32;·&#32;</span><span class="term-red term-selection">CI&#32;failed</span><span class="term-gray term-selection">:&#32;integration-check</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">9d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray">assigned&#32;to&#32;you</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">nightly.yml</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">demo/backup&#32;·&#32;</span><span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 
-    <section class="container section" aria-label="Capabilities">
-      <div class="lists">
-        <div>
-          <h2 class="list-title">Works today</h2>
-          <ul>
-            <li>Try the offline queue with invented sample data.</li>
-            <li>Move through items, filter the queue, and open keyboard help.</li>
-            <li>Open an item to see its next action, metadata, and details.</li>
-            <li>At wide terminal sizes, view a selected item beside the queue.</li>
-          </ul>
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
+</pre>
+            <pre class="go-state desktop-state terminal-code" data-state="4" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>
+&#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray">review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;sample/docs&#32;#8&#32;·&#32;<span class="term-teal">Next:&#32;</span>Open
+&#32;&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">5h</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">Inactive&#32;9d</span>
+&#32;&#32;&#32;<span class="term-gray">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray">team&#32;review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">assigned&#32;to&#32;you</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Document&#32;retry&#32;behavior&#32;and&#32;default&#32;client
+&#32;&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">1d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;timeouts.
+&#32;&#32;&#32;<span class="term-gray">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#39&#32;·&#32;</span><span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Document&#32;API&#32;timeouts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">9d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray term-selection">assigned&#32;to&#32;you</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">nightly.yml</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">demo/backup&#32;·&#32;</span><span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
+</pre>
+            <pre class="go-state desktop-state terminal-code" data-state="5" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">nightly.yml</span>
+&#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;demo/backup&#32;·&#32;main
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#42&#32;·&#32;</span><span class="term-gray">review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">5h</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-amber term-bold">NO&#32;RUN&#32;FOR&#32;3&#32;DAYS</span>
+&#32;&#32;&#32;<span class="term-gray">sample/web&#32;#17&#32;·&#32;</span><span class="term-gray">team&#32;review&#32;requested</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;Mon&#32;&#32;&#32;Tue&#32;&#32;&#32;Wed&#32;&#32;&#32;Thu&#32;&#32;&#32;Fri&#32;&#32;&#32;Sat
+&#32;<span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">──────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-amber">┌┐</span>&#32;&#32;&#32;&#32;<span class="term-amber">┌┐</span>&#32;&#32;&#32;&#32;<span class="term-amber">┌┐</span>
+&#32;&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">1d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-green">██</span>&#32;&#32;&#32;&#32;<span class="term-amber">└┘</span>&#32;&#32;&#32;&#32;<span class="term-amber">└┘</span>&#32;&#32;&#32;&#32;<span class="term-amber">└┘</span>
+&#32;&#32;&#32;<span class="term-gray">demo/site&#32;#3&#32;·&#32;</span><span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">Expected&#32;&#32;&#32;</span>daily,&#32;02:00&#32;UTC
+&#32;<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-gray">Last&#32;run&#32;&#32;&#32;</span>Wednesday
+&#32;&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">3d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-gray">sample/api&#32;#39&#32;·&#32;</span><span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;The&#32;nightly&#32;backup&#32;has&#32;not&#32;started&#32;on&#32;its
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;expected&#32;schedule.
+&#32;<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">9d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">Next:&#32;</span>View&#32;workflow
+&#32;&#32;&#32;<span class="term-gray">sample/docs&#32;#8&#32;·&#32;</span><span class="term-gray">assigned&#32;to&#32;you</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>&#32;&#32;<span class="term-gray term-bold">1</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">nightly.yml</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-gray term-selection">demo/backup&#32;·&#32;</span><span class="term-gray term-selection">scheduled&#32;</span><span class="term-amber term-selection">run&#32;missing</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span>&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
+
+&#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
+</pre>
+          </div>
+          <div class="mobile-renders" id="mobile-states" aria-label="40 column terminal renders">
+            <pre class="go-state mobile-state terminal-code" data-state="0"><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;1/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Limit&#32;login&#32;attempts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">2d</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">sample/api&#32;#42</span>
+&#32;&#32;<span class="term-gray">review&#32;requested</span>
+
+<span class="term-teal">Next:&#32;</span>Review
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+            <pre class="go-state mobile-state terminal-code" data-state="1" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;2/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Fix&#32;menu&#32;focus</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">5h</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">sample/web&#32;#17</span>
+&#32;&#32;<span class="term-gray">team&#32;review&#32;requested</span>
+
+<span class="term-teal">Next:&#32;</span>Review
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+            <pre class="go-state mobile-state terminal-code" data-state="2" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;3/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Switch&#32;blog&#32;font</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">1d</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">demo/site&#32;#3</span>
+&#32;&#32;<span class="term-gray">approved,&#32;checks&#32;ok,&#32;no&#32;conflict</span>
+
+<span class="term-teal">Next:&#32;</span>Merge
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+            <pre class="go-state mobile-state terminal-code" data-state="3" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;4/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Cache&#32;account&#32;lookups</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">sample/api&#32;#39</span>
+&#32;&#32;<span class="term-red">CI&#32;failed</span><span class="term-gray">:&#32;integration-check</span>
+
+<span class="term-teal">Next:&#32;</span>View&#32;failure
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+            <pre class="go-state mobile-state terminal-code" data-state="4" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;5/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Document&#32;API&#32;timeouts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">9d</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">sample/docs&#32;#8</span>
+&#32;&#32;<span class="term-gray">assigned&#32;to&#32;you</span>
+
+<span class="term-teal">Next:&#32;</span>Open
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+            <pre class="go-state mobile-state terminal-code" data-state="5" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;6/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+
+<span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>
+<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">nightly.yml</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>
+&#32;&#32;<span class="term-gray">demo/backup</span>
+&#32;&#32;<span class="term-gray">scheduled&#32;</span><span class="term-amber">run&#32;missing</span>
+
+<span class="term-teal">Next:&#32;</span>View&#32;workflow
+<span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
+</pre>
+          </div>
         </div>
-        <div>
-          <h2 class="list-title">Planned</h2>
-          <ul>
-            <li>Silent schedule detection</li>
-          </ul>
+        <div class="terminal-controls" role="group" aria-label="Move through sample queue">
+          <button class="key-button" type="button" data-action="previous" aria-label="Previous item, K">
+            <kbd aria-hidden="true">K</kbd><span>previous</span>
+          </button>
+          <button class="key-button" type="button" data-action="next" aria-label="Next item, J">
+            <kbd aria-hidden="true">J</kbd><span>next</span>
+          </button>
+          <button class="key-button" type="button" data-action="last" aria-label="Last item, G">
+            <kbd aria-hidden="true">G</kbd><span>last</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <section class="container install" aria-labelledby="install-title">
-      <h2 id="install-title">Build and run</h2>
-      <pre class="commands"><code>go build -o gh-tui ./cmd/gh-tui
-./gh-tui --demo</code></pre>
+    <section class="run-scene" aria-labelledby="run-title">
+      <div class="run-wrap">
+        <h2 id="run-title">Run it locally.</h2>
+        <div class="command-row">
+          <code id="build-command">go build -o gh-tui ./cmd/gh-tui</code>
+          <button class="copy-button" type="button" data-copy="build-command">Copy</button>
+        </div>
+        <div class="command-row">
+          <code id="demo-command">./gh-tui --demo</code>
+          <button class="copy-button" type="button" data-copy="demo-command">Copy</button>
+        </div>
+        <p class="run-note">Offline demo with sample data. Schedule detection is planned.</p>
+        <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+      </div>
     </section>
   </main>
-  <footer class="container">
-    <span>MIT License</span>
-    <a href="https://github.com/rouri404/gh-tui">GitHub repository</a>
-  </footer>
+  <script src="./demo.js" defer></script>
 </body>
 </html>

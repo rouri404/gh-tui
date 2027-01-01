@@ -48,6 +48,32 @@ func renderNarrowQueue(m Model, items []domain.QueueItem) string {
 	return strings.Join(lines, "\n")
 }
 
+func renderSiteMobileState(m Model) string {
+	items := m.visibleItems()
+	if len(items) == 0 {
+		return fitWidth(noMatchesMessage(m.filter), 40)
+	}
+	m.cursor = min(max(0, m.cursor), len(items)-1)
+	item := selectedItem(items, m.cursor)
+	brand := tuiWordmark(m.theme)
+	position := fmt.Sprintf("%d/%d", m.cursor+1, len(items))
+	header := padWidth(brand+"  "+position, 40)
+	symbol, label, groupStyle := groupPresentation(item.Group, m.theme)
+
+	lines := []string{
+		header,
+		"",
+		themed(groupStyle, bold(symbol+" "+label)),
+		queueTitleLine(item, 40, m.theme, true),
+		"  " + themed(m.theme.Secondary, itemReference(item)),
+		"  " + renderReason(item, m.theme, false),
+		"",
+		themed(m.theme.Highlight, "Next: ") + sanitizeText(item.Action),
+		themed(m.theme.Secondary, "J next  K previous  G last"),
+	}
+	return strings.Join(lines, "\n")
+}
+
 func renderWideQueue(m Model, items []domain.QueueItem) string {
 	listWidth := 70
 	previewWidth := m.width - listWidth - 7

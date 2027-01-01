@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/lipgloss/v2"
 	"github.com/rivo/uniseg"
 	"github.com/rouri404/gh-tui/internal/demo"
 )
@@ -18,7 +19,7 @@ var emptyTerminalSpan = regexp.MustCompile(`<span(?:\s+[^>]*)?></span>`)
 var terminalSymbolSpan = regexp.MustCompile(`<span class="term-symbol">[●✓✗○▯▮]</span>`)
 var terminalSymbols = regexp.MustCompile(`[●✓✗○▯▮]`)
 
-func TestSiteTerminalSamplesMatchRender(t *testing.T) {
+func TestSiteStatesMatchGoRender(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
 	sitePath := "../../site/index.html"
 	site, err := os.ReadFile(sitePath)
@@ -26,68 +27,21 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	samples := []struct {
-		class      string
-		width      int
-		height     int
-		cursorLast bool
-	}{
-		{class: "wide", width: 120, height: 30, cursorLast: true},
-		{class: "medium", width: 80, height: 25},
-		{class: "narrow", width: 60, height: 30},
-	}
 	var wideRender string
-	for _, sample := range samples {
+	for state := 0; state < len(demo.Queue()); state++ {
 		model := NewModel(demo.Queue())
-		model.width, model.height = sample.width, sample.height
-		if sample.cursorLast {
-			model.cursor = len(model.visibleItems()) - 1
+		model.width, model.height, model.cursor = 120, 30, state
+		wideRender = render(model)
+		site = updateSiteState(t, site, "desktop-state", state, wideRender)
+
+		mobileRender := renderSiteMobileState(model)
+		if width := lipgloss.Width(mobileRender); width > 40 {
+			t.Errorf("mobile state %d is %d cells wide, want at most 40", state, width)
 		}
-		re, err := regexp.Compile(`(?s)(<pre class="` + sample.class + `"[^>]*>).*?(</pre>)`)
-		if err != nil {
-			t.Fatal(err)
-		}
-		match := re.FindSubmatchIndex(site)
-		if match == nil {
-			t.Fatalf("site has no %s terminal sample", sample.class)
-		}
-		rendered := render(model)
-		if os.Getenv("UPDATE_SITE_TERMINALS") == "1" {
-			replacement := append([]byte(nil), site[:match[3]]...)
-			replacement = append(replacement, ansiToHTML(rendered)...)
-			replacement = append(replacement, '\n')
-			site = append(replacement, site[match[4]:]...)
-			if sample.class == "wide" {
-				wideRender = rendered
-			}
-			continue
-		}
-		sampleHTML := string(site[match[3]:match[4]])
-		wantSymbols := terminalSymbols.FindAllString(terminalSGR.ReplaceAllString(rendered, ""), -1)
-		if gotSymbols := len(terminalSymbolSpan.FindAllString(sampleHTML, -1)); gotSymbols != len(wantSymbols) {
-			t.Errorf("%s terminal wrapped %d of %d symbols in one-cell spans", sample.class, gotSymbols, len(wantSymbols))
-		}
-		if emptyTerminalSpan.MatchString(sampleHTML) {
-			t.Errorf("%s terminal contains an empty styling span", sample.class)
-		}
-		got := html.UnescapeString(terminalSpan.ReplaceAllString(sampleHTML, ""))
-		got = strings.TrimSuffix(got, "\n")
-		want := terminalSGR.ReplaceAllString(rendered, "")
-		if got != want {
-			t.Errorf("%s terminal diverges from the %dx%d TUI render", sample.class, sample.width, sample.height)
-		}
-		if sample.class == "medium" &&
-			(!strings.Contains(got, "nightly.yml") ||
-				!strings.Contains(got, "3d") ||
-				!strings.Contains(got, "demo/backup · scheduled run missing")) {
-			t.Error("80-column sample must show the final item's age and reason")
-		}
-		if sample.class == "wide" {
-			wideRender = rendered
-		}
+		site = updateSiteState(t, site, "mobile-state", state, mobileRender)
 	}
 
-	if os.Getenv("UPDATE_SITE_TERMINALS") == "1" {
+	if os.Getenv("UPDATE_SITE_STATES") == "1" {
 		if err := os.WriteFile(sitePath, site, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -97,20 +51,54 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		return
 	}
 
-	if strings.Contains(string(site), `<div class="terminal" role="img"`) ||
-		!strings.Contains(string(site), `id="terminal-description"`) {
-		t.Fatal("terminal must expose its text and provide a screen-reader description")
-	}
-	if !strings.Contains(string(site), `class="term-selection`) {
-		t.Fatal("site terminal omits the selected-row background")
+	for _, class := range []string{"desktop-state", "mobile-state"} {
+		if count := strings.Count(string(site), `class="go-state `+class+` terminal-code"`); count != len(demo.Queue()) {
+			t.Errorf("site has %d %s renders, want %d", count, class, len(demo.Queue()))
+		}
 	}
 	screenshot, err := os.ReadFile("../../site/queue-preview.svg")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(screenshot) != renderToSVG(wideRender) {
-		t.Error("README queue preview diverges from the 120x30 TUI render")
+	model := NewModel(demo.Queue())
+	model.width, model.height = 120, 30
+	model.cursor = len(demo.Queue()) - 1
+	if string(screenshot) != renderToSVG(render(model)) {
+		t.Error("README queue preview diverges from the 120x30 Go render")
 	}
+}
+
+func updateSiteState(t *testing.T, site []byte, class string, state int, rendered string) []byte {
+	t.Helper()
+	re := regexp.MustCompile(`(?s)(<pre class="[^"]*\b` + class + `[^"]*" data-state="` +
+		strconv.Itoa(state) + `"(?: hidden)? *>).*?(</pre>)`)
+	match := re.FindSubmatchIndex(site)
+	if match == nil {
+		t.Fatalf("site has no %s render for state %d", class, state)
+	}
+	if os.Getenv("UPDATE_SITE_STATES") != "1" {
+		sampleHTML := string(site[match[3]:match[4]])
+		wantSymbols := terminalSymbols.FindAllString(terminalSGR.ReplaceAllString(rendered, ""), -1)
+		if gotSymbols := len(terminalSymbolSpan.FindAllString(sampleHTML, -1)); gotSymbols != len(wantSymbols) {
+			t.Errorf("%s state %d wrapped %d of %d symbols in one-cell spans",
+				class, state, gotSymbols, len(wantSymbols))
+		}
+		if emptyTerminalSpan.MatchString(sampleHTML) {
+			t.Errorf("%s state %d contains an empty styling span", class, state)
+		}
+		got := html.UnescapeString(terminalSpan.ReplaceAllString(sampleHTML, ""))
+		got = strings.TrimSuffix(got, "\n")
+		want := terminalSGR.ReplaceAllString(rendered, "")
+		if got != want {
+			t.Errorf("%s state %d diverges from Go render", class, state)
+		}
+		return site
+	}
+
+	replacement := append([]byte(nil), site[:match[3]]...)
+	replacement = append(replacement, ansiToHTML(rendered)...)
+	replacement = append(replacement, '\n')
+	return append(replacement, site[match[4]:]...)
 }
 
 func TestSiteResponsiveAndMetadataContract(t *testing.T) {
@@ -122,28 +110,39 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 		`property="og:title"`,
 		`property="og:description"`,
 		`property="og:image"`,
-		`name="theme-color"`,
-		`BricolageGrotesque-Variable.woff2`,
-		`JetBrainsMono-Variable.woff2`,
-		`text-wrap: balance`,
-		`@media (min-width: 769px) and (max-width: 1079px)`,
-		`@media (min-width: 1080px)`,
-		`.terminal pre.narrow { font-size: 9px; }`,
-		`width: calc(100% - 32px)`,
-		`height: 96px`,
+		`name="theme-color" content="#0F1A33"`,
+		`clamp(48px, min(7vw, 12vh), 140px)`,
+		`A terminal queue for the work that is waiting, and the job that stopped.`,
+		`nightly.yml. No run for 3 days.`,
+		`40ch`,
+		`font-size: 12px`,
 		`.term-divider`,
 		`.term-selection`,
-		`preserveAspectRatio="none"`,
-		`An offline demo of a GitHub-themed queue`,
-		`>GitHub repository</a>`,
+		`id="desktop-states"`,
+		`id="mobile-states"`,
+		`data-action="next"`,
+		`data-action="previous"`,
+		`data-action="last"`,
+		`Offline demo with sample data. Schedule detection is planned.`,
+		`go build -o gh-tui ./cmd/gh-tui`,
+		`./gh-tui --demo`,
 	} {
 		if !strings.Contains(string(site), required) {
 			t.Errorf("site is missing required contract fragment %q", required)
 		}
 	}
-	for _, forbidden := range []string{"scaleX(", ".ttf", "<script"} {
+	for _, forbidden := range []string{"Works today", "Planned", "<ul", "<table", "https://fonts.googleapis.com"} {
 		if strings.Contains(string(site), forbidden) {
 			t.Errorf("site contains forbidden fragment %q", forbidden)
+		}
+	}
+	script, err := os.ReadFile("../../site/demo.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, required := range []string{`event.key.toLowerCase()`, `if (key === "j")`, `if (key === "k")`, `if (key === "g")`, `navigator.clipboard.writeText`} {
+		if !strings.Contains(string(script), required) {
+			t.Errorf("site interaction script omits %q", required)
 		}
 	}
 }
@@ -222,7 +221,7 @@ func ansiToHTML(text string) string {
 }
 
 func escapeTerminalText(text string) string {
-	escaped := html.EscapeString(text)
+	escaped := strings.ReplaceAll(html.EscapeString(text), " ", "&#32;")
 	return terminalSymbols.ReplaceAllStringFunc(escaped, func(symbol string) string {
 		return `<span class="term-symbol">` + symbol + `</span>`
 	})
