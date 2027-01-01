@@ -14,9 +14,10 @@ type colorTheme struct {
 	Secondary           lipgloss.Style
 	Divider             lipgloss.Style
 	SelectionBackground string
+	Mascot              lipgloss.Style
 }
 
-func newColorTheme(highlight, warning, failure, success, secondary, selectionBackground string) colorTheme {
+func newColorTheme(highlight, warning, failure, success, secondary, selectionBackground, mascot string) colorTheme {
 	return colorTheme{
 		Highlight:           lipgloss.NewStyle().Foreground(lipgloss.Color(highlight)),
 		Warning:             lipgloss.NewStyle().Foreground(lipgloss.Color(warning)),
@@ -25,11 +26,12 @@ func newColorTheme(highlight, warning, failure, success, secondary, selectionBac
 		Secondary:           lipgloss.NewStyle().Foreground(lipgloss.Color(secondary)),
 		Divider:             lipgloss.NewStyle().Foreground(lipgloss.Color("#33405C")),
 		SelectionBackground: selectionBackground,
+		Mascot:              lipgloss.NewStyle().Foreground(lipgloss.Color(mascot)),
 	}
 }
 
-var darkTheme = newColorTheme("#2DD4BF", "#F0C674", "#F87171", "#86EFAC", "#8A94A8", "#1A2440")
-var lightTheme = newColorTheme("#0F766E", "#8A5A00", "#C2362B", "#166534", "#4A566E", "#DCE3EA")
+var darkTheme = newColorTheme("#2DD4BF", "#F0C674", "#F87171", "#86EFAC", "#8A94A8", "#1A2440", "#E6EAF2")
+var lightTheme = newColorTheme("#0F766E", "#8A5A00", "#C2362B", "#166534", "#4A566E", "#DCE3EA", "#14213D")
 var boldStyle = lipgloss.NewStyle().Bold(true)
 
 func themed(style lipgloss.Style, text string) string {

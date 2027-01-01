@@ -2,7 +2,8 @@
 
 ## Current deliverable
 
-Read-only live queue through the GitHub CLI, plus an offline demo
+Live queue with confirmed approve and merge through the GitHub CLI, plus an
+offline demo
 
 ## Done
 
@@ -16,8 +17,9 @@ Read-only live queue through the GitHub CLI, plus an offline demo
 ## Scope
 
 Live mode runs one `gh api graphql` query and shows review requests, your ready
-or blocked pull requests and assigned issues, up to 30 of each. It never writes
-and never handles the token. There is no cache, refresh, or scheduled-run
+or blocked pull requests and assigned issues, up to 30 of each. It approves or
+merges a pull request only after its number is typed, posts comments on
+request, and never handles the token. Writes were tested only against a fake `gh`. There is no cache, refresh, or scheduled-run
 detection yet. `--demo` makes no network requests.
 
 ## Verification

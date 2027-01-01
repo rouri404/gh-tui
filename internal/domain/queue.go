@@ -52,7 +52,19 @@ type Schedule struct {
 	Branch      string        `json:"branch,omitempty"`
 }
 
+// Action is a write the user can ask for on a pull request.
+type Action string
+
+const (
+	Approve Action = "approve"
+	Merge   Action = "merge"
+	Comment Action = "comment"
+)
+
 type QueueItem struct {
+	HeadSHA     string `json:"head_sha,omitempty"`
+	MergeMethod string `json:"merge_method,omitempty"`
+
 	ID          string        `json:"id"`
 	Kind        ItemKind      `json:"kind"`
 	Group       QueueGroup    `json:"group"`

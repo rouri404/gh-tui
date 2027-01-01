@@ -35,29 +35,28 @@ func newRootCommand() *cobra.Command {
 			if !isTerminal(os.Stdin) || !isTerminal(os.Stdout) {
 				return fmt.Errorf("gh-tui requires an interactive terminal")
 			}
-			var items []domain.QueueItem
 			if demoMode {
-				items = demo.Queue()
-			} else {
-				fmt.Fprintln(command.ErrOrStderr(), "Reading your queue with gh...")
+				_, err := tea.NewProgram(ui.NewModel(demo.Queue())).Run()
+				return err
+			}
+			model := ui.NewModel(nil).WithLoader(func() ([]domain.QueueItem, error) {
 				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 				defer cancel()
-				var err error
-				if items, err = github.Queue(ctx, github.CLI, time.Now()); err != nil {
-					return err
-				}
-				if len(items) == 0 {
+				return github.Queue(ctx, github.CLI, time.Now())
+			}).WithOpener(github.Open).WithWriter(func(action domain.Action, item domain.QueueItem, body string) error {
+				return github.Write(github.CLI, action, item, body)
+			})
+			final, err := tea.NewProgram(model).Run()
+			if err != nil {
+				return err
+			}
+			if result, ok := final.(ui.Model); ok {
+				if result.Empty() {
 					fmt.Fprintln(command.OutOrStdout(), "Nothing needs you right now.")
-					return nil
 				}
+				return result.Err()
 			}
-			model := ui.NewModel(items)
-			if !demoMode {
-				model = model.WithOpener(github.Open)
-			}
-			program := tea.NewProgram(model)
-			_, err := program.Run()
-			return err
+			return nil
 		},
 	}
 	root.Flags().BoolVar(&demoMode, "demo", false, "run with offline sample data instead of your GitHub queue")

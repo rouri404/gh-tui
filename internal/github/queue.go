@@ -1,5 +1,6 @@
 // Package github builds the queue from the signed-in user's GitHub data.
-// It only reads, through the GitHub CLI, and never touches its token.
+// It goes through the GitHub CLI and never touches its token. The only writes
+// are in write.go.
 package github
 
 import (
@@ -25,8 +26,8 @@ const query = `query {
   assigned: search(query: "is:open is:issue assignee:@me archived:false sort:updated-desc", type: ISSUE, first: 30) { nodes { ...issue } }
 }
 fragment pr on PullRequest {
-  number title bodyText url updatedAt isDraft reviewDecision mergeable additions deletions changedFiles
-  repository { nameWithOwner }
+  number title bodyText url updatedAt isDraft reviewDecision mergeable additions deletions changedFiles headRefOid
+  repository { nameWithOwner viewerDefaultMergeMethod }
   commits(last: 1) { nodes { commit { statusCheckRollup {
     state
     contexts(first: 30) { nodes { __typename ... on CheckRun { name status conclusion } ... on StatusContext { context state } } }
@@ -46,8 +47,12 @@ type node struct {
 	Additions      int
 	Deletions      int
 	ChangedFiles   int
-	Repository     struct{ NameWithOwner string }
-	Commits        struct {
+	HeadRefOid     string
+	Repository     struct {
+		NameWithOwner            string
+		ViewerDefaultMergeMethod string
+	}
+	Commits struct {
 		Nodes []struct {
 			Commit struct {
 				StatusCheckRollup *struct {
@@ -183,6 +188,7 @@ func pullRequest(n node, now time.Time) domain.QueueItem {
 	item := base(n, now)
 	item.ID = fmt.Sprintf("pr:%s:%d", item.Repository, item.Number)
 	item.Kind = domain.PullRequest
+	item.HeadSHA, item.MergeMethod = n.HeadRefOid, n.Repository.ViewerDefaultMergeMethod
 	item.Changes = domain.Changes{Additions: n.Additions, Deletions: n.Deletions, Files: n.ChangedFiles}
 	if len(n.Commits.Nodes) > 0 {
 		if rollup := n.Commits.Nodes[0].Commit.StatusCheckRollup; rollup != nil {

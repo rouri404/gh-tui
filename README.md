@@ -5,7 +5,7 @@
 # gh-tui
 
 A terminal queue for the GitHub work that is waiting on you.<br>
-It reads through the GitHub CLI, never writes, and has an offline demo.
+It uses the GitHub CLI, writes only after you confirm, and has an offline demo.
 
 **[Website](https://rouri404.github.io/gh-tui/)** · [Quick start](#quick-start) · [Keys](#keys) · [Docs](#documentation) · [Português](README.pt-BR.md)
 
@@ -22,6 +22,8 @@ It reads through the GitHub CLI, never writes, and has an offline demo.
 2. Move through the queue or filter by repository, title, or reason.
 3. Open an item to see its details and URL.
 
+Approve, merge and comment are the only writes. Approve and merge are tied to the commit that was on screen, and merge uses the repository's default method for you.
+
 Each list holds up to 30 results, the most recently updated first. Run `gh-tui --demo` for sample data without any network request. The "Quietly stalled" group exists only in the demo: detecting missed scheduled runs is planned.
 
 ## Keys
@@ -34,6 +36,9 @@ Each list holds up to 30 results, the most recently updated first. Run `gh-tui -
 | `G` / `End` | Select the last queue item |
 | `Enter` | Open the selected item, or apply a filter |
 | `o` | Open the selected item on GitHub in your browser (live queue) |
+| `a` | Approve a pull request waiting for your review, after typing its number (live queue) |
+| `m` | Merge a ready pull request, after typing its number (live queue) |
+| `c` | Comment on a pull request or issue; `Enter` posts it (live queue) |
 | `/` | Start a filter |
 | Text / paste | Add text to the active filter |
 | `Backspace` / `Ctrl+H` | Remove the last character from the filter |

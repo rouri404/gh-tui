@@ -25,6 +25,13 @@ type openedMsg struct{ err error }
 type Model struct {
 	opener       func(Item) error
 	notice       string
+	writer       func(domain.Action, Item, string) error
+	confirm      *pending
+	busy         bool
+	loader       func() ([]Item, error)
+	loading      bool
+	loadErr      error
+	frame        int
 	items        []domain.QueueItem
 	screen       Screen
 	helpReturnTo Screen
@@ -52,10 +59,24 @@ func (m Model) WithOpener(opener func(Item) error) Model {
 	return m
 }
 
-func (m Model) Init() tea.Cmd { return tea.RequestBackgroundColor }
+func (m Model) Init() tea.Cmd {
+	if m.loading {
+		return tea.Batch(tea.RequestBackgroundColor, m.load, nextFrame())
+	}
+	return tea.RequestBackgroundColor
+}
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case loadedMsg:
+		return m.loaded(msg)
+	case frameMsg:
+		if m.loading {
+			m.frame++
+			return m, nextFrame()
+		}
+	case wroteMsg:
+		return m.wrote(msg), nil
 	case openedMsg:
 		if msg.err != nil {
 			m.notice = "Could not open the browser. The URL is in the preview."
@@ -69,15 +90,34 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.theme = lightTheme
 		}
 	case tea.PasteMsg:
+		if m.confirm != nil && m.confirm.action == domain.Comment {
+			next := *m.confirm
+			next.typed = addComment(next.typed, strings.Trim(msg.Content, "\r\n"))
+			m.confirm = &next
+		}
 		if m.filtering {
 			m.filter += sanitizeText(strings.Trim(msg.Content, "\r\n"))
 			m.cursor = 0
 		}
 	case tea.KeyPressMsg:
 		key := msg.String()
-		m.notice = ""
+		if !m.busy {
+			m.notice = ""
+		}
 		if key == "ctrl+c" || (key == "q" && (m.width < 60 || m.height < 15)) {
 			return m, tea.Quit
+		}
+		if m.loading {
+			if key == "q" {
+				return m, tea.Quit
+			}
+			return m, nil
+		}
+		if m.confirm != nil {
+			if m.width < 60 || m.height < 15 {
+				return m, nil
+			}
+			return m.updateConfirm(msg)
 		}
 		if m.screen == HelpScreen {
 			switch key {
@@ -122,6 +162,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.filter != "" {
 					m.filter, m.cursor = "", 0
 				}
+			}
+		case "a", "m", "c":
+			if m.screen != HelpScreen {
+				m = m.askToWrite(key)
 			}
 		case "o":
 			item := selectedItem(m.visibleItems(), m.cursor)

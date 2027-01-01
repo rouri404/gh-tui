@@ -18,7 +18,14 @@ func render(m Model) string {
 		return " Terminal too small\n Minimum: 60 columns x 15 rows.\n Press q or Ctrl+C to quit."
 	}
 
+	if m.loading {
+		return renderLoading(m)
+	}
+
 	items := m.visibleItems()
+	if m.confirm != nil {
+		return renderConfirm(m)
+	}
 	switch m.screen {
 	case DetailScreen:
 		return renderDetail(m, items)
@@ -407,6 +414,9 @@ func lastWorkflowDay(days []string, completed int) string {
 }
 
 func renderChecks(checks []domain.Check, width int, theme colorTheme) string {
+	if len(checks) == 0 {
+		return themed(theme.Secondary, "No checks")
+	}
 	var symbols, plainSymbols, failures []string
 	running := 0
 	for _, check := range checks {
@@ -448,9 +458,7 @@ func renderDetail(m Model, items []domain.QueueItem) string {
 	width := m.width - 2
 	body := renderPreview(selectedItem(items, m.cursor), width, m.theme)
 	hints := [][2]string{{"esc", "back"}, {"?", "help"}, {"q/ctrl+c", "quit"}}
-	if canOpen(m, items) {
-		hints = append([][2]string{{"o", "web"}}, hints...)
-	}
+	hints = append(itemHints(m, items), hints...)
 	text := footerHints(m.theme, hints...)
 	if m.notice != "" {
 		text = fitWidth(themed(m.theme.Warning, m.notice), width)
@@ -476,7 +484,7 @@ func renderHelp(m Model) string {
 			"  g/G: first/last item",
 			bold(themed(m.theme.Secondary, "Open")),
 			"  enter: selected item",
-			"  o: open on GitHub (live queue)",
+			"  live: o web, a approve, m merge, c comment",
 			bold(themed(m.theme.Secondary, "Filter")),
 			"  /: start; esc: clear",
 			bold(themed(m.theme.Secondary, "Exit")),
@@ -594,15 +602,31 @@ func footer(m Model, items []domain.QueueItem, width int) string {
 	if m.notice != "" {
 		return fitWidth(themed(m.theme.Warning, m.notice), width)
 	}
-	hints := [][2]string{{"j/k", "move"}, {"enter", "open"}, {"/", "filter"}, {"?", "help"}, {"q/ctrl+c", "quit"}}
-	if canOpen(m, items) {
-		quit := [2]string{"q/ctrl+c", "quit"}
-		if width < 66 {
-			quit[0] = "q"
+	hints := [][2]string{{"j/k", "move"}, {"enter", "open"}}
+	hints = append(hints, itemHints(m, items)...)
+	hints = append(hints, [2]string{"/", "filter"}, [2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"})
+	// On narrow terminals drop the least urgent hints; help still lists them.
+	for _, drop := range []string{"/", "enter", "j/k"} {
+		if lipgloss.Width(footerHints(m.theme, hints...)) <= width {
+			break
 		}
-		hints = [][2]string{{"j/k", "move"}, {"enter", "open"}, {"o", "web"}, {"/", "filter"}, {"?", "help"}, quit}
+		hints = slices.DeleteFunc(hints, func(hint [2]string) bool { return hint[0] == drop })
 	}
 	return footerHints(m.theme, hints...)
+}
+
+func itemHints(m Model, items []domain.QueueItem) [][2]string {
+	var hints [][2]string
+	if action, ok := m.actionFor(selectedItem(items, m.cursor)); ok {
+		hints = append(hints, [2]string{actionKey(action), string(action)})
+	}
+	if m.canComment(selectedItem(items, m.cursor)) {
+		hints = append(hints, [2]string{"c", "comment"})
+	}
+	if canOpen(m, items) {
+		hints = append(hints, [2]string{"o", "web"})
+	}
+	return hints
 }
 
 func canOpen(m Model, items []domain.QueueItem) bool {

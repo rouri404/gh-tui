@@ -116,7 +116,7 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 		`clamp(38px, 6.2vw, 76px)`,
 		`FamiljenGrotesk-latin.woff2`,
 		`Some jobs fail by going quiet.`,
-		`gh-tui is a terminal queue for your GitHub work. It reads through the GitHub CLI and never writes. This page shows sample data.`,
+		`gh-tui is a terminal queue for your GitHub work. It uses the GitHub CLI, and approves, merges or comments only when you ask. This page shows sample data.`,
 		`A terminal queue for the GitHub work that is waiting on you.`,
 		"git clone <span class=\"nowrap\">https://github.com/rouri404/gh-tui.git</span>\ncd gh-tui\ngo run ./cmd/gh-tui</code>",
 		`Needs Go 1.26, a 60x15 terminal and a signed-in GitHub CLI.`,
