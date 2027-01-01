@@ -33,9 +33,10 @@ just check
 go run ./cmd/gh-tui --demo
 ```
 
-The responsive static project page is in `site/`. A GitHub Pages workflow is
-provided at `.github/workflows/pages.yml`; it is not published from this local
-checkout.
+The project page is published at
+[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/). Its
+static source is in `site/`, with deployment handled by
+`.github/workflows/pages.yml`.
 
 ## License
 

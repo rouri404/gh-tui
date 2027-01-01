@@ -33,8 +33,10 @@ just check
 go run ./cmd/gh-tui --demo
 ```
 
-A página estática responsiva fica em `site/`. Há um workflow de GitHub Pages
-em `.github/workflows/pages.yml`; ele ainda não foi publicado deste checkout.
+A página do projeto está publicada em
+[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/). O
+site estático fica em `site/`, com publicação pelo workflow
+`.github/workflows/pages.yml`.
 
 ## Licença
 

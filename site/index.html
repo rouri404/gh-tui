@@ -188,7 +188,6 @@
       border-top: 1px solid var(--muted);
       color: var(--muted);
     }
-    li a { color: var(--ink); }
     .install {
       padding-top: 48px;
       border-top: 1px solid var(--muted);
@@ -216,33 +215,6 @@
       .terminal-caption { justify-content: flex-start; }
       .lists { grid-template-columns: 1fr; gap: 48px; }
       footer { flex-direction: column; }
-    }
-    @media (max-width: 383px) {
-      .terminal .narrow { transform: scaleX(0.61); }
-    }
-    @media (min-width: 384px) and (max-width: 399px) {
-      .terminal .narrow { transform: scaleX(0.66); }
-    }
-    @media (min-width: 400px) and (max-width: 431px) {
-      .terminal .narrow { transform: scaleX(0.68); }
-    }
-    @media (min-width: 432px) and (max-width: 479px) {
-      .terminal .narrow { transform: scaleX(0.74); }
-    }
-    @media (min-width: 480px) and (max-width: 527px) {
-      .terminal .narrow { transform: scaleX(0.85); }
-    }
-    @media (min-width: 528px) and (max-width: 575px) {
-      .terminal .narrow { transform: scaleX(0.9); }
-    }
-    @media (min-width: 576px) and (max-width: 623px) {
-      .terminal .narrow { transform: scaleX(0.94); }
-    }
-    @media (min-width: 624px) and (max-width: 671px) {
-      .terminal .narrow { transform: scaleX(0.97); }
-    }
-    @media (min-width: 672px) and (max-width: 768px) {
-      .terminal .narrow { transform: scaleX(0.99); }
     }
     @media (min-width: 769px) and (max-width: 831px) {
       .terminal .wide { transform: scaleX(0.71); }
@@ -338,31 +310,33 @@
                                                                       │
  j/k move  enter open  / filter  ? help  q quit                       │
 </pre>
-        <pre class="narrow" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                          6 items
+        <pre class="narrow" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>  6 items
 
  <span class="term-group term-waiting"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
- <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>
+ <span class="term-selected">▌</span> sample/api #42
+   <span class="term-selected-title">Limit login attempts</span>
 <span class="term-secondary">     review requested 2d ago</span>
    sample/web #17  Fix menu focus
-<span class="term-secondary">     team review requested 5h ago</span>
+<span class="term-secondary">     team asked 5h ago</span>
 
  <span class="term-group term-ready"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
-   demo/site #3    Switch blog font
-<span class="term-secondary">     approved, checks ok, no conflict</span>
+   demo/site #3  Switch font
+<span class="term-secondary">     approved, checks ok</span>
 
  <span class="term-group term-blocked"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
-   sample/api #39  Cache account lookups
-<span class="term-secondary">     CI failed: integration-check</span>
+   sample/api #39  Cache lookup
+<span class="term-secondary">     CI failed: integration</span>
 
  <span class="term-group term-assigned"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
-   sample/docs #8  Document API timeouts
-<span class="term-secondary">     assigned to you, inactive for 9d</span>
+   sample/docs #8  API timeouts
+<span class="term-secondary">     assigned, inactive 9d</span>
 
  <span class="term-group term-stalled"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
    demo/backup     nightly.yml
-<span class="term-secondary">     scheduled run missing for 3d</span>
+<span class="term-secondary">     missing for 3d</span>
 
- j/k move  enter open  / filter  ? help  q quit
+ j/k move  enter open
+ / filter  ? help  q quit
 </pre>
       </div>
       <figcaption class="terminal-caption">Sample data</figcaption>
@@ -373,10 +347,10 @@
         <div>
           <h2 class="list-title">Works today</h2>
           <ul>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/cmd/gh-tui/main.go">Try the offline queue with invented sample data.</a></li>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go">Move through items, filter the queue, and open keyboard help.</a></li>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go">Open an item to see its next action, metadata, and details.</a></li>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go">At wide terminal sizes, view a selected item beside the queue.</a></li>
+            <li>Try the offline queue with invented sample data.</li>
+            <li>Move through items, filter the queue, and open keyboard help.</li>
+            <li>Open an item to see its next action, metadata, and details.</li>
+            <li>At wide terminal sizes, view a selected item beside the queue.</li>
           </ul>
         </div>
         <div>
