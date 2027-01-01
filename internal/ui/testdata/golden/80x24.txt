@@ -1,24 +1,24 @@
  >_ [1mgh-tui[m                                                              6 items
 
  [1m● WAITING FOR YOU  2[m
- ▌ sample/api #42  [1mLimit login attempts[m
-     review requested 2d ago
-   sample/web #17  Fix menu focus
-     team review requested 5h ago
-
+ ▌ [1mLimit login attempts[m                                                      2d
+   sample/api #42 · review requested
+   Fix menu focus                                                            5h
+   sample/web #17 · team review requested
  [1m✓ READY TO MERGE  1[m
-   demo/site #3    Switch blog font
-     approved, checks ok, no conflict
-
+   Switch blog font                                                          1d
+   demo/site #3 · approved, checks ok, no conflict
  [1m✗ YOUR PRS BLOCKED  1[m
-   sample/api #39  Cache account lookups
-     CI failed: integration-check
-
+   Cache account lookups                                                     3d
+   sample/api #39 · CI failed: integration-check
  [1m○ ASSIGNED TO YOU  1[m
-   sample/docs #8  Document API timeouts
-     assigned to you, inactive for 9d
-
+   Document API timeouts                                                     9d
+   sample/docs #8 · assigned to you
  [1m▯ QUIETLY STALLED  1[m
-   demo/backup     nightly.yml
+   nightly.yml                                                               3d
+   demo/backup · scheduled run missing
 
- j/k move  enter open  / filter  ? help  q quit
+
+
+
+ j/k move  enter open  / filter  ? help  q/ctrl+c quit

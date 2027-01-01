@@ -1,13 +1,62 @@
 package domain
 
+import "time"
+
+type ItemKind string
+
+const (
+	PullRequest ItemKind = "pull_request"
+	Issue       ItemKind = "issue"
+	Workflow    ItemKind = "workflow"
+)
+
+type QueueGroup string
+
+const (
+	WaitingForYou  QueueGroup = "WAITING FOR YOU"
+	ReadyToMerge   QueueGroup = "READY TO MERGE"
+	YourPRsBlocked QueueGroup = "YOUR PRS BLOCKED"
+	AssignedToYou  QueueGroup = "ASSIGNED TO YOU"
+	QuietlyStalled QueueGroup = "QUIETLY STALLED"
+)
+
+type CheckStatus string
+
+const (
+	CheckPassed  CheckStatus = "passed"
+	CheckFailed  CheckStatus = "failed"
+	CheckRunning CheckStatus = "running"
+)
+
+type Check struct {
+	Name   string      `json:"name"`
+	Status CheckStatus `json:"status"`
+}
+
+type Changes struct {
+	Additions int `json:"additions"`
+	Deletions int `json:"deletions"`
+	Files     int `json:"files"`
+}
+
+type Schedule struct {
+	Expected    string        `json:"expected"`
+	Interval    time.Duration `json:"interval"`
+	HistoryDays int           `json:"history_days"`
+}
+
 type QueueItem struct {
-	ID         string `json:"id"`
-	Group      string `json:"group"`
-	Repository string `json:"repository"`
-	Number     int    `json:"number,omitempty"`
-	Title      string `json:"title"`
-	Reason     string `json:"reason"`
-	Action     string `json:"action"`
-	Details    string `json:"details,omitempty"`
-	Meta       string `json:"meta,omitempty"`
+	ID         string        `json:"id"`
+	Kind       ItemKind      `json:"kind"`
+	Group      QueueGroup    `json:"group"`
+	Repository string        `json:"repository"`
+	Number     int           `json:"number,omitempty"`
+	Title      string        `json:"title"`
+	Reason     string        `json:"reason"`
+	Action     string        `json:"action"`
+	Age        time.Duration `json:"age"`
+	Changes    Changes       `json:"changes,omitempty"`
+	Checks     []Check       `json:"checks,omitempty"`
+	Schedule   *Schedule     `json:"schedule,omitempty"`
+	Details    string        `json:"details,omitempty"`
 }

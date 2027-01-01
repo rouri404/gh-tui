@@ -61,8 +61,8 @@ func TestQueueGroupsRenderInContractOrder(t *testing.T) {
 		items[left], items[right] = items[right], items[left]
 	}
 	model := NewModel(items)
-	model.width, model.height = 80, 40
-	got := render(model)
+	model.width, model.height = 80, 24
+	got := sanitizeText(render(model))
 
 	groups := []string{
 		"● WAITING FOR YOU",
@@ -79,7 +79,7 @@ func TestQueueGroupsRenderInContractOrder(t *testing.T) {
 		}
 		last = position
 	}
-	if !strings.Contains(got, "▌ sample/web #17") {
+	if !strings.Contains(got, "▌ Fix menu focus") || !strings.Contains(got, "sample/web #17") {
 		t.Fatalf("selection no longer points to the first item in visible order:\n%s", got)
 	}
 }
@@ -100,8 +100,8 @@ func TestScrollKeepsSelectedItemVisible(t *testing.T) {
 	model := NewModel(demo.Queue())
 	model.width, model.height = 60, 15
 	model.cursor = len(model.items) - 1
-	got := render(model)
-	if !strings.Contains(got, "nightly.yml") || !strings.Contains(got, "▌ demo/backup") {
+	got := sanitizeText(render(model))
+	if !strings.Contains(got, "▌ nightly.yml") || !strings.Contains(got, "demo/backup") {
 		t.Fatalf("selected item is not visible after scrolling:\n%s", got)
 	}
 }
@@ -109,7 +109,7 @@ func TestScrollKeepsSelectedItemVisible(t *testing.T) {
 func TestNoMatchingItemsMessage(t *testing.T) {
 	model := NewModel(demo.Queue())
 	model.filter = "not-in-sample"
-	if got := render(model); !strings.Contains(got, "No matching items. Press esc to clear.") {
+	if got := render(model); !strings.Contains(got, `No matches for "not-in-sample". Esc clears the filter.`) {
 		t.Fatalf("empty result message missing:\n%s", got)
 	}
 }
@@ -254,8 +254,8 @@ func TestAppliedFilterIsVisibleAndCanBeCleared(t *testing.T) {
 	model, _ = updateText(model, "timeouts")
 	model, _ = updateKey(model, "enter")
 
-	got := render(model)
-	if !strings.Contains(got, "Filter: timeouts") || !strings.Contains(got, "esc clear") {
+	got := sanitizeText(render(model))
+	if !strings.Contains(got, "Filter: timeouts") || !strings.Contains(got, "1 of 6") || !strings.Contains(got, "esc clear") {
 		t.Fatalf("applied filter and clear action are not visible:\n%s", got)
 	}
 	model, _ = updateKey(model, "esc")
@@ -268,8 +268,8 @@ func TestLongFilterFooterShowsTypedSuffix(t *testing.T) {
 	model := NewModel(demo.Queue())
 	model.width, model.height = 80, 24
 	model.filter = strings.Repeat("older-", 20) + "current"
-	got := render(model)
-	if !strings.Contains(got, "…") || !strings.Contains(got, "current   esc clear") {
+	got := sanitizeText(render(model))
+	if !strings.Contains(got, "…") || !strings.Contains(got, "current  0 of 6  esc clear") {
 		t.Fatalf("footer does not show the filter suffix and clear action:\n%s", got)
 	}
 }
@@ -304,7 +304,7 @@ func TestInitRequestsOnlyTerminalBackgroundColor(t *testing.T) {
 func TestBackgroundColorSelectsReadablePalette(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
 	model := NewModel(demo.Queue())
-	model.width, model.height = 80, 24
+	model.width, model.height = 120, 40
 	light, _ := model.Update(tea.BackgroundColorMsg{Color: color.RGBA{R: 255, G: 255, B: 255, A: 255}})
 	lightScreen := render(light.(Model))
 	for _, rgb := range []string{"15;118;110", "138;90;0", "194;54;43", "22;101;52", "74;86;110"} {
@@ -346,7 +346,7 @@ func TestHelpShowsContextualKeys(t *testing.T) {
 	detail, _ = updateKey(detail, "enter")
 	detail, _ = updateKey(detail, "?")
 	detailHelp := render(detail)
-	if !strings.Contains(detailHelp, "esc back to queue") || !strings.Contains(detailHelp, "ctrl+c quit") {
+	if !strings.Contains(detailHelp, "esc return to item") || !strings.Contains(detailHelp, "ctrl+c") {
 		t.Fatalf("detail help is not contextual:\n%s", detailHelp)
 	}
 	if strings.Contains(detailHelp, "j/k") {
@@ -389,7 +389,11 @@ func TestPreviewWrapsLongTitles(t *testing.T) {
 	detail := NewModel([]domain.QueueItem{item})
 	detail.width, detail.height = 60, 30
 	detail, _ = updateKey(detail, "enter")
-	gotDetail := strings.ReplaceAll(render(detail), "\n", "")
+	var detailLines []string
+	for _, line := range strings.Split(render(detail), "\n") {
+		detailLines = append(detailLines, sanitizeText(line))
+	}
+	gotDetail := strings.Join(detailLines, "")
 	if !strings.Contains(gotDetail, title[:32]) || !strings.Contains(gotDetail, title[len(title)-32:]) {
 		t.Fatalf("detail preview clipped the title:\n%s", render(detail))
 	}

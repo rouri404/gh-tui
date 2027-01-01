@@ -13,7 +13,9 @@ import (
 
 var terminalSGR = regexp.MustCompile(`\x1b\[([0-9;]*)m`)
 var terminalSpan = regexp.MustCompile(`</?span(?:\s+[^>]*)?>`)
-var terminalSymbols = regexp.MustCompile(`[●✓✗○▯]`)
+var emptyTerminalSpan = regexp.MustCompile(`<span(?:\s+[^>]*)?>\s*</span>`)
+var terminalSymbolSpan = regexp.MustCompile(`<span class="term-symbol">[●✓✗○▯▮]</span>`)
+var terminalSymbols = regexp.MustCompile(`[●✓✗○▯▮]`)
 
 func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
@@ -56,10 +58,11 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 			continue
 		}
 		sampleHTML := string(site[match[3]:match[4]])
-		if strings.Count(sampleHTML, `class="term-symbol"`) != 5 {
-			t.Errorf("%s terminal must reserve one cell for each of the five group symbols", sample.class)
+		wantSymbols := terminalSymbols.FindAllString(terminalSGR.ReplaceAllString(rendered, ""), -1)
+		if gotSymbols := len(terminalSymbolSpan.FindAllString(sampleHTML, -1)); gotSymbols != len(wantSymbols) {
+			t.Errorf("%s terminal wrapped %d of %d symbols in one-cell spans", sample.class, gotSymbols, len(wantSymbols))
 		}
-		if strings.Contains(sampleHTML, `></span>`) {
+		if emptyTerminalSpan.MatchString(sampleHTML) {
 			t.Errorf("%s terminal contains an empty styling span", sample.class)
 		}
 		got := html.UnescapeString(terminalSpan.ReplaceAllString(sampleHTML, ""))
@@ -68,8 +71,11 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		if got != want {
 			t.Errorf("%s terminal diverges from the %dx%d TUI render", sample.class, sample.width, sample.height)
 		}
-		if sample.class == "medium" && !strings.Contains(got, "scheduled run missing for 3d") {
-			t.Error("80-column sample must show the final queue reason")
+		if sample.class == "medium" &&
+			(!strings.Contains(got, "nightly.yml") ||
+				!strings.Contains(got, "3d") ||
+				!strings.Contains(got, "demo/backup · scheduled run missing")) {
+			t.Error("80-column sample must show the final item's age and reason")
 		}
 		if sample.class == "wide" {
 			wideRender = rendered

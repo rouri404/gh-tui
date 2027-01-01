@@ -7,23 +7,29 @@ empty, dashed slot. The selected visual direction is the calm ledger.
 
 ## Queue
 
-- The header is `>_ gh-tui` with the sample item count aligned to the right.
+- The header is `>_ gh-tui` with the total count aligned right. At 120 columns
+  and wider, add waiting, blocked, and silent counts; narrower screens show
+  only the total.
 - Group order is waiting, ready, blocked, assigned, then quietly stalled.
 - Each group header uses its fixed symbol, exact label, bold weight, semantic
   color, and a count computed from the queue data.
-- There is exactly one blank line between groups.
+- Each item uses two lines: a bold title with right-aligned age, then its
+  repository reference and status-colored reason.
+- Keep one blank line between groups when the list fits. Remove those gaps when
+  the list needs to scroll so more groups remain visible.
 - The selected row uses `▌` in highlight color and a bold title, never a filled
   background.
-- Repository references share a title column sized from the widest `repo #n`.
-- Reasons occupy the next line in secondary color.
-- The footer is pinned to the last terminal row.
+- `Next:` belongs to the preview, not the queue list. The preview shows typed
+  pull request, issue, and workflow details.
+- Age, metadata, dividers, and footer hints use the secondary color. The footer
+  is pinned to the last terminal row.
 
 ## Widths
 
 - Below `60x15`, show only a short minimum-size message.
 - At 60 to 119 columns, render a single queue column; Enter opens the preview.
 - At 120 columns and wider, reserve 40% for the preview and separate it with one
-  `│` column aligned from the top to the footer.
+  secondary-colored `│` column that ends with the content, before the footer.
 - Use cell width for layout and clipping. The selected item must stay in the
   visible scroll window after movement or resize.
 - No boxes or other borders.
