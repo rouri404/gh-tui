@@ -1,35 +1,42 @@
-# gh-tui Visual Design
+# gh-tui Design
 
-## Selected direction
+## Principle
 
-The Phase 0 direction is **calm ledger**: typographic hierarchy, one quiet
-selection marker and no decorative panel borders.
+**Silence is the alert.** Regular runs form a rhythm; the missing run is an
+empty, dashed slot. The selected visual direction is the calm ledger.
 
-## Queue hierarchy
+## Queue
 
-Groups are separated by uppercase headings and vertical spacing. The active item
-uses a filled or text marker and bold title. The reason line is shown below the
-title and uses failure/warning/success colors only with text.
+- The header is `▮▮▮▯ gh-tui` with the live item count aligned to the right.
+- Group order is waiting, ready, blocked, assigned, then quietly stalled.
+- Each group header uses its fixed symbol, exact label, bold weight, semantic
+  color, and a count computed from the queue data.
+- There is exactly one blank line between groups.
+- The selected row uses `▌` in highlight color and a bold title, never a filled
+  background.
+- Repository references share a title column sized from the widest `repo #n`.
+- Reasons occupy the next line in secondary color.
+- The footer is pinned to the last terminal row.
 
-## Palette
+## Widths
 
-| Use | Hex |
-|---|---|
-| Background | `#0B1020` |
-| Selection | `#2DD4BF` |
-| Warning | `#F0C674` |
-| Failure | `#F87171` |
-| Success | `#86EFAC` |
+- Below `60x15`, show only a short minimum-size message.
+- At 60 to 119 columns, render a single queue column; Enter opens the preview.
+- At 120 columns and wider, reserve 40% for the preview and separate it with one
+  `│` column aligned from the top to the footer.
+- Use cell width for layout and clipping. The selected item must stay in the
+  visible scroll window after movement or resize.
+- No boxes or other borders.
 
-The palette is an enhancement, not the meaning itself. Every color state has
-text or an explicit symbol. At 16 colors, styles fall back to the terminal's
-named colors.
+## TUI colors
 
-## Layout
+The only color definitions live in `internal/ui/theme.go`. See
+[BRAND.md](BRAND.md) for the exact palette and meanings. Normal text inherits
+the terminal color; no TUI background is painted. The display remains legible
+with 16-color terminals and `NO_COLOR`.
 
-- 120 columns or wider: queue and preview side by side.
-- 60 to 119 columns: single queue column; Enter opens the detail view.
-- Below 60 columns by 15 rows: short "terminal too small" screen.
+## Site
 
-The layout preserves selection and scroll position across resize. It uses
-terminal cell width, not byte length, for alignment.
+The static page uses the typography, spacing, and color tokens specified in the
+site brief. It presents fictional sample data, identifies planned behavior, and
+does not imply live queue functionality.
