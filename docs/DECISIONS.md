@@ -15,5 +15,5 @@ and no font CDN so the page remains self-contained.
 
 ## Sample data
 
-The site shows illustrative data only. Keep “Offline demo with sample data.
-Schedule detection is planned.” visible.
+The site shows illustrative data only. Keep “Sample data. Expected daily at
+02:00 UTC. Detecting missed runs is planned, not built.” visible.

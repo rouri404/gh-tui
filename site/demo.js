@@ -2,36 +2,60 @@
   document.documentElement.classList.add("js");
   const labels = [
     "Limit login attempts, sample/api #42, review requested. Next: review.",
-    "Fix menu focus, sample/web #17, team review requested.",
-    "Switch blog font, demo/site #3, ready to merge.",
-    "Cache account lookups, sample/api #39, CI failed.",
-    "Document API timeouts, sample/docs #8, assigned to you.",
-    "nightly.yml, demo/backup, scheduled run missing for 3 days.",
+    "Fix menu focus, sample/web #17, team review requested. Next: review.",
+    "Switch blog font, demo/site #3, ready to merge. Next: merge.",
+    "Cache account lookups, sample/api #39, CI failed. Next: fix checks.",
+    "Document API timeouts, sample/docs #8, assigned to you. Next: open.",
+    "nightly.yml, demo/backup, scheduled run missing for 3 days. Next: view workflow.",
   ];
+  for (const render of document.querySelectorAll(".go-state")) {
+    const walker = document.createTreeWalker(render, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    for (let text of texts) {
+      let at = text.data.indexOf("▯");
+      while (at >= 0) {
+        const symbol = text.splitText(at);
+        text = symbol.splitText(1);
+        const hole = document.createElement("span");
+        hole.className = "term-symbol term-hole";
+        symbol.replaceWith(hole);
+        hole.append(symbol);
+        at = text.data.indexOf("▯");
+      }
+    }
+  }
+  document.querySelector(".theme-toggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme
+      ? root.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+  });
   const desktopStates = Array.from(document.querySelectorAll(".desktop-state"));
   const mobileStates = Array.from(document.querySelectorAll(".mobile-state"));
   const position = document.querySelector("#demo-position");
   const terminal = document.querySelector(".terminal-shell");
+  const previous = document.querySelector('[data-action="previous"]');
+  const next = document.querySelector('[data-action="next"]');
   const count = desktopStates.length;
-  let selected = 0;
+  let selected = count - 1;
 
   function showState(index) {
-    selected = Math.max(0, Math.min(index, count - 1));
-    for (const [states, visible] of [
-      [desktopStates, matchMedia("(min-width: 1081px)").matches],
-      [mobileStates, matchMedia("(max-width: 1080px)").matches],
-    ]) {
+    const target = Math.max(0, Math.min(index, count - 1));
+    if (target === selected) return;
+    selected = target;
+    for (const states of [desktopStates, mobileStates]) {
       states.forEach((state, stateIndex) => {
-        const isVisible = visible && stateIndex === selected;
-        state.hidden = !isVisible;
-        state.setAttribute("aria-hidden", "true");
+        state.hidden = stateIndex !== selected;
       });
     }
+    previous.setAttribute("aria-disabled", String(selected === 0));
+    next.setAttribute("aria-disabled", String(selected === count - 1));
+    document.querySelector(".keys p").textContent = selected === 0
+      ? "Press J to move down the queue."
+      : "Press K to move up the queue.";
     position.textContent = `${selected + 1} of ${count}. ${labels[selected]}`;
-  }
-
-  function move(direction) {
-    showState(selected + direction);
   }
 
   function terminalInView() {
@@ -42,55 +66,45 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const key = event.key.toLowerCase();
-    if (key !== "j" && key !== "k" && key !== "g") return;
+    const targets = { j: selected + 1, k: selected - 1, g: 0, G: count - 1 };
+    if (!Object.hasOwn(targets, event.key)) return;
     if (event.target instanceof HTMLElement &&
         (event.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName))) return;
     if (!terminalInView()) return;
     event.preventDefault();
-    if (key === "j") move(1);
-    if (key === "k") move(-1);
-    if (key === "g") showState(count - 1);
+    showState(targets[event.key]);
   });
 
-  document.querySelectorAll(".key-button").forEach((button) => {
-    button.addEventListener("click", () => {
-      switch (button.dataset.action) {
-        case "next":
-          move(1);
-          break;
-        case "previous":
-          move(-1);
-          break;
-        case "last":
-          showState(count - 1);
-          break;
-      }
-    });
-  });
-
-  document.querySelector('[data-action="try"]').addEventListener("click", (event) => {
-    event.preventDefault();
-    document.querySelector("#terminal").scrollIntoView({ behavior: "auto" });
-    terminal.focus({ preventScroll: true });
-  });
+  previous.addEventListener("click", () => showState(selected - 1));
+  next.addEventListener("click", () => showState(selected + 1));
 
   const copyStatus = document.querySelector("#copy-status");
   document.querySelectorAll(".copy-button").forEach((button) => {
+    let reset;
     button.addEventListener("click", async () => {
-      const command = document.querySelector(`#${button.dataset.copy}`).textContent.trim();
+      const source = document.querySelector(`#${button.dataset.copy}`);
+      clearTimeout(reset);
       try {
-        await navigator.clipboard.writeText(command);
-        copyStatus.textContent = "Command copied.";
+        await navigator.clipboard.writeText(source.textContent.trim());
+        copyStatus.textContent = "Commands copied.";
         button.textContent = "Copied";
       } catch {
-        copyStatus.textContent = "Copy failed. Select the command and copy it.";
+        getSelection().selectAllChildren(source);
+        copyStatus.textContent = "Copy failed. The commands are selected; copy them from the page.";
         button.textContent = "Select it";
       }
-      setTimeout(() => { button.textContent = "Copy"; }, 2000);
+      reset = setTimeout(() => { button.textContent = "Copy"; }, 2000);
     });
   });
 
-  showState(0);
-  matchMedia("(min-width: 1081px)").addEventListener("change", () => showState(selected));
+  const week = document.querySelector(".week");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    week.classList.add("armed");
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.intersectionRatio >= 0.9)) return;
+      week.classList.add("play");
+      observer.disconnect();
+    }, { threshold: 0.9 });
+    observer.observe(week);
+  }
 })();

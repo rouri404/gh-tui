@@ -3,266 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="gh-tui is an offline demo of a terminal queue for GitHub work, built with fictional sample data.">
+  <meta name="description" content="gh-tui is an offline terminal demo: a queue of GitHub-themed work, filled with sample data.">
   <meta name="theme-color" content="#0F1A33">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="gh-tui — Know what needs you">
-  <meta property="og:description" content="A terminal queue for GitHub work that is waiting, and jobs that stopped. Offline demo with sample data.">
+  <meta property="og:title" content="gh-tui: some jobs fail by going quiet">
+  <meta property="og:description" content="gh-tui is an offline terminal demo: a queue of GitHub-themed work, filled with sample data.">
   <meta property="og:url" content="https://rouri404.github.io/gh-tui/">
   <meta property="og:image" content="https://rouri404.github.io/gh-tui/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="gh-tui: a cat on a rooftop above one unlit window">
+  <meta property="og:image:alt" content="Some jobs fail by going quiet. The gh-tui sample queue with nightly.yml selected.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://rouri404.github.io/gh-tui/og.png">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <title>gh-tui — Know what needs you</title>
+  <title>gh-tui: some jobs fail by going quiet</title>
   <style>
-    @font-face {
-      font-family: "Bricolage Grotesque";
-      src: url("./fonts/BricolageGrotesque-Variable.woff2") format("woff2");
-      font-style: normal;
-      font-weight: 200 800;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "JetBrains Mono";
-      src: url("./fonts/JetBrainsMono-Variable.woff2") format("woff2");
-      font-style: normal;
-      font-weight: 100 800;
-      font-display: swap;
-    }
-    :root {
-      color-scheme: dark;
-      --sky: #0F1A33;
-      --night: #0B1020;
-      --panel: #14213D;
-      --paper: #E6EAF2;
-      --muted: #8A94A8;
-      --teal: #2DD4BF;
-      --amber: #F0C674;
-      --red: #F87171;
-      --green: #86EFAC;
-      --divider: #33405C;
-      --display: "Bricolage Grotesque", sans-serif;
-      --mono: "JetBrains Mono", monospace;
-      background: var(--sky);
-      color: var(--paper);
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-    }
+    @font-face { font-family: "Familjen Grotesk"; src: url("./fonts/FamiljenGrotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("./fonts/JetBrainsMono-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+    :root { --bg: #eef1f4; --fg: #14213d; --soft: #dde3ec; --dim: #4a566e; --accent: #0f766e; --ink: #0b1020; --paper: #e6eaf2; --amber: #f0c674; --teal: #2dd4bf; --red: #f87171; --green: #86efac; --muted: #8a94a8; --divider: #33405c; --night: #0b1020; --panel: #14213d; --sky: #0f1a33; color-scheme: light; }
+    :root[data-theme="dark"] { --bg: #0f1a33; --fg: #e6eaf2; --soft: #1b2745; --dim: #8a94a8; --accent: #2dd4bf; color-scheme: dark; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1a33; --fg: #e6eaf2; --soft: #1b2745; --dim: #8a94a8; --accent: #2dd4bf; color-scheme: dark; } }
     * { box-sizing: border-box; }
-    html {
-      min-width: 320px;
-      background: var(--sky);
-    }
-    body {
-      min-width: 320px;
-      margin: 0;
-      background: var(--sky);
-      color: var(--paper);
-      font: 400 17px/1.5 var(--display);
-    }
-    button { font: inherit; }
-    button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
-      outline: 3px solid var(--amber);
-      outline-offset: 5px;
-    }
-    .hero {
-      --city: min(30vh, 320px);
-      position: relative;
-      display: grid;
-      grid-template-rows: auto 1fr var(--city);
-      min-height: 100vh;
-      min-height: 100svh;
-      overflow: hidden;
-      isolation: isolate;
-      background: var(--sky);
-    }
-    .hero::after {
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      pointer-events: none;
-      content: "";
-      opacity: .09;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.26'/%3E%3C/svg%3E");
-    }
-    .hero-top {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: min(1440px, calc(100% - 64px));
-      margin-inline: auto;
-      padding-top: 28px;
-    }
-    .github-link {
-      padding: 12px 18px;
-      border-radius: 5px;
-      background: var(--panel);
-      box-shadow: 0 4px 0 #060B17;
-      color: var(--paper);
-      font: 600 14px/1 var(--mono);
-      text-decoration: none;
-    }
-    .github-link:hover { color: var(--teal); }
-    .github-link:active { transform: translateY(4px); box-shadow: none; }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--paper);
-      font: 700 20px/1 var(--mono);
-      text-decoration: none;
-    }
-    .brand img { display: block; width: 32px; height: 32px; }
-    .hero-copy {
-      position: relative;
-      z-index: 2;
-      align-self: center;
-      width: min(1300px, calc(100% - 48px));
-      margin: 0 auto;
-      padding: 24px 0 calc(var(--city) * .24 + 12px);
-      text-align: center;
-    }
-    h1 {
-      margin: 0;
-      font: 700 clamp(48px, min(7vw, 12vh), 140px)/.96 var(--display);
-      letter-spacing: -.055em;
-      text-wrap: balance;
-    }
-    .headline-line { display: block; }
-    .quiet-word { position: relative; display: inline-block; }
-    .quiet-underline {
-      position: absolute;
-      right: -2%;
-      bottom: -.16em;
-      left: -1%;
-      width: 104%;
-      height: .16em;
-      overflow: visible;
-      pointer-events: none;
-    }
-    .quiet-underline path {
-      fill: none;
-      stroke: var(--teal);
-      stroke-linecap: round;
-      stroke-width: 7;
-      vector-effect: non-scaling-stroke;
-    }
-    .hero-description {
-      max-width: 650px;
-      margin: 30px auto 0;
-      color: #C2CAD8;
-      font-size: clamp(16px, 1.55vw, 21px);
-      line-height: 1.45;
-      text-wrap: balance;
-    }
-    .try-button {
-      min-width: 170px;
-      min-height: 62px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 28px;
-      padding: 14px 34px;
-      text-decoration: none;
-      border: 0;
-      border-radius: 5px;
-      background: var(--teal);
-      box-shadow: 0 5px 0 #0F766E;
-      color: #0B1020;
-      cursor: pointer;
-      font: 700 18px/1 var(--display);
-    }
-    .try-button:hover { background: #65E6D4; }
-    .try-button:active { transform: translateY(5px); box-shadow: none; }
-    .city-scene {
-      position: relative;
-      z-index: 0;
-      width: 100%;
-      height: var(--city);
-    }
-    .city-art {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .city-buildings { fill: #1B2745; }
-    .lit-window {
-      fill: var(--amber);
-      animation: window-dim 5.8s ease-in-out infinite alternate;
-    }
-    .lit-window:nth-of-type(3n) { animation-delay: -2.1s; }
-    .lit-window:nth-of-type(4n) { animation-delay: -3.7s; }
-    .dark-window {
-      fill: #050A16;
-      filter: drop-shadow(0 0 12px var(--teal));
-      stroke: var(--teal);
-      stroke-dasharray: 5 5;
-      stroke-width: 3;
-      vector-effect: non-scaling-stroke;
-    }
-    .cat-art {
-      position: absolute;
-      left: calc(76.4% - var(--city) * .27);
-      bottom: calc(var(--city) * .556 - 3px);
-      width: auto;
-      height: calc(var(--city) * .66);
-      overflow: visible;
-      pointer-events: none;
-    }
-    .cat-shape { fill: #E6EAF2; }
-    .cat-eyes {
-      fill: #14213D;
-      font-family: var(--mono);
-      font-size: 44px;
-      font-weight: 700;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .cat-blink { animation: cat-blink 6.2s linear infinite; }
-    .quiet-note {
-      position: absolute;
-      z-index: 4;
-      left: calc(76.4% + var(--city) * .18);
-      bottom: calc(var(--city) * .32 - 17px);
-      padding: 10px 14px;
-      border-radius: 4px;
-      background: var(--paper);
-      color: var(--night);
-      font: 600 12px/1.4 var(--mono);
-      box-shadow: 0 8px 30px #0006;
-    }
-    .quiet-note[hidden] { display: none; }
-    .terminal-scene {
-      display: grid;
-      align-content: center;
-      min-height: 100svh;
-      padding: 32px 24px;
-      background: #0D172E;
-    }
-    .terminal-wrap { width: min(1320px, 100%); margin-inline: auto; }
-    .terminal-shell {
-      overflow: hidden;
-      border-radius: 8px;
-      background: var(--night);
-      box-shadow: 0 28px 80px #05091680;
-    }
-    .terminal-code {
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
-      padding: 22px 10px 24px;
-      overflow: hidden;
-      color: var(--paper);
-      font: 400 min(18px, calc(1.39vw - 1px), max(12px, calc((100vh - 230px) / 44)))/1.39 var(--mono);
-      white-space: pre;
-      tab-size: 2;
-    }
+    html { background: var(--bg); }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 "Familjen Grotesk", sans-serif; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .site-header { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; padding: 40px 32px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+    .brand img { width: 24px; height: 24px; }
+    .tools { display: flex; align-items: flex-start; gap: 40px; }
+    .github-link { text-decoration: none; }
+    .github-link::after { content: " \279A"; }
+    .github-link:hover { color: var(--accent); }
+    .theme-toggle { position: relative; width: 44px; height: 44px; margin: -10px; padding: 0; border: 0; background: none; font-size: 0; }
+    .theme-toggle::before { content: ""; position: absolute; left: 21px; top: -30px; width: 1px; height: 48px; background: var(--fg); }
+    .theme-toggle::after { content: ""; position: absolute; left: 16px; top: 17px; width: 11px; height: 15px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--accent); }
+    .theme-toggle:active { transform: translateY(8px); }
+    html:not(.js) .theme-toggle { display: none; }
+    .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 96px 24px 40px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(44px, 6vw, 72px); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
+    .tag { margin: 12px 0 0; font-size: clamp(17px, 1.8vw, 21px); }
+    .hint { margin-top: 20px; padding: 8px; font-size: 22px; line-height: 1; text-decoration: none; }
+    .hint:hover { color: var(--accent); }
+    .mascot { position: relative; margin-top: 96px; }
+    .cat { margin: 0; color: var(--dim); font: 700 8px/9px "JetBrains Mono", monospace; text-align: left; font-variant-ligatures: none; }
+    .cat b { color: var(--accent); font-weight: 800; }
+    .cat i { color: #d99a2b; font-style: normal; }
+    .bubble { position: absolute; right: calc(100% - 100px); top: -66px; width: max-content; max-width: 210px; margin: 0; padding: 10px 18px; border: 1.5px solid var(--fg); border-radius: 50%; background: var(--bg); font-size: 13px; line-height: 1.35; }
+    .bubble::before, .bubble::after { content: ""; position: absolute; border: 1.5px solid var(--fg); border-radius: 50%; }
+    .bubble::before { width: 10px; height: 10px; right: 20px; bottom: -14px; }
+    .bubble::after { width: 5px; height: 5px; right: 6px; bottom: -24px; }
+    .first, .silence, .site-footer { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
+    .first { display: flex; flex-direction: column; padding-top: 64px; }
+    .eyebrow { display: flex; align-items: center; gap: 16px; margin: 0 0 20px; font-size: 14px; font-weight: 600; }
+    .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--soft); }
+    .terminal-shell { min-width: 0; overflow: hidden; padding: 20px; border-radius: 10px; background: var(--ink); color: var(--paper); }
+    .terminal-code { width: max-content; margin: 0 auto; font: 400 clamp(10.5px, .903vw, 14px)/1.35 "JetBrains Mono", monospace; white-space: pre; tab-size: 2; text-rendering: geometricPrecision; font-variant-ligatures: none; }
+    .desktop-state { width: 120ch; }
+    .mobile-renders { display: none; }
     .go-state[hidden] { display: none !important; }
     .term-symbol { display: inline-block; width: 1ch; text-align: center; }
     .term-teal { color: var(--teal); }
@@ -274,266 +74,225 @@
     .term-selection { background: #1A2440; }
     .term-selection-light { background: #DCE3EA; color: #14213D; }
     .term-bold { font-weight: 700; }
-    .terminal-controls {
-      display: flex;
-      justify-content: center;
-      gap: clamp(14px, 3vw, 38px);
-      margin-top: 28px;
-    }
-    .key-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .key-button kbd {
-      display: grid;
-      width: 56px;
-      height: 56px;
-      place-items: center;
-      border-radius: 5px;
-      background: var(--panel);
-      color: var(--paper);
-      box-shadow: 0 5px 0 #060B17;
-      font: 700 17px/1 var(--mono);
-    }
-    .key-button:active kbd { transform: translateY(5px); box-shadow: none; }
-    .key-button:hover kbd { background: #243453; color: var(--teal); }
-    .run-scene {
-      display: grid;
-      align-content: center;
-      min-height: 70svh;
-      padding: 96px 24px;
-      background: var(--sky);
-    }
-    .run-wrap { width: min(980px, 100%); margin-inline: auto; }
-    .run-wrap h2 {
-      margin: 0 0 34px;
-      font: 700 clamp(42px, 6vw, 82px)/1 var(--display);
-      letter-spacing: -.045em;
-    }
-    .command-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      margin-top: 14px;
-      padding: 14px 14px 14px 22px;
-      border-radius: 6px;
-      background: var(--night);
-    }
-    .command-row code {
-      color: var(--paper);
-      font: 500 clamp(13px, 1.5vw, 18px)/1.5 var(--mono);
-      overflow-wrap: anywhere;
-    }
-    .copy-button {
-      flex: 0 0 auto;
-      min-width: 78px;
-      min-height: 42px;
-      border: 0;
-      border-radius: 5px;
-      background: var(--panel);
-      box-shadow: 0 4px 0 #060B17;
-      color: var(--paper);
-      cursor: pointer;
-      font: 600 13px/1 var(--mono);
-    }
-    .copy-button:hover { color: var(--teal); }
-    .copy-button:active { transform: translateY(4px); box-shadow: none; }
-    .run-note {
-      margin: 38px 0 0;
-      color: #C2CAD8;
-      font-size: 16px;
-    }
-    .site-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px 28px;
-      padding: 24px max(24px, calc((100% - 1320px) / 2));
-      background: var(--night);
-      color: var(--muted);
-      font: 500 12px/1.5 var(--mono);
-    }
-    .site-footer a { color: var(--paper); text-underline-offset: 4px; }
-    .site-footer a:hover { color: var(--teal); }
-    .copy-status {
+    .term-hole { color: transparent; height: 1em; border: 1.5px dashed var(--amber); vertical-align: -.15em; }
+    .sr-only {
       position: absolute;
       width: 1px;
       height: 1px;
-      padding: 0;
       overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
       clip-path: inset(50%);
+      white-space: nowrap;
     }
-    @keyframes window-dim {
-      0%, 68%, 100% { opacity: 1; }
-      76%, 84% { opacity: .58; }
-    }
-    @keyframes cat-blink {
-      0%, 46%, 50%, 100% { transform: scaleY(1); }
-      48% { transform: scaleY(.12); }
-    }
+    .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    .keys p { margin: 0; color: var(--dim); }
+    .key-button, .copy-button { border: 1px solid var(--fg); border-radius: 6px; background: transparent; }
+    .key-button { width: 44px; height: 44px; font-weight: 600; }
+    .copy-button { min-width: 112px; min-height: 40px; margin-top: 16px; padding: 0 16px; font-size: 15px; }
+    .key-button:hover, .copy-button:hover { border-color: var(--accent); color: var(--accent); }
+    .key-button[aria-disabled="true"] { opacity: .35; cursor: default; }
+    .intro { margin-top: 96px; min-width: 0; }
+    .description { max-width: 34em; margin: 0; font-size: 19px; }
+    .commands { margin: 20px 0 0; font: 400 13px/24px "JetBrains Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+    .commands code { font: inherit; }
+    .requirement, .caption { color: var(--dim); font-size: 15px; }
+    .silence { padding-top: 96px; }
+    h2 { margin: 0 0 24px; font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -.02em; }
+    .week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .week li { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 14px; border: 1px solid var(--fg); border-radius: 8px; font-weight: 600; }
+    .week small { font-size: 14px; font-weight: 400; }
+    .week .ran { background: var(--soft); border-color: var(--soft); }
+    .week .missed { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+    .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 96px; padding: 24px 0 40px; border-top: 1px solid var(--soft); color: var(--dim); font-size: 14px; }
+    html:not(.js) .keys, html:not(.js) .copy-button { display: none; }
     @media (max-width: 1080px) {
       .desktop-renders { display: none; }
       .mobile-renders { display: block; }
-      .terminal-code.mobile-state {
-        width: 40ch;
-        max-width: 100%;
-        margin-inline: auto;
-        padding-inline: 0;
-        font-size: 12px;
-        line-height: 1.42;
-      }
-      .terminal-shell { padding-inline: clamp(14px, 4vw, 28px); }
+      .terminal-shell { padding: 18px 16px; }
+      .terminal-code.mobile-state { width: 40ch; max-width: 100%; font-size: min(15px, calc((100vw - 82px) / 24.5)); }
     }
-    @media (min-width: 1081px) {
-      .mobile-renders { display: none; }
-      .desktop-renders { display: block; }
+    @media (max-width: 600px) {
+      .site-header { padding: 28px 20px 0; }
+      .tools { gap: 24px; }
+      .mascot { margin-top: 88px; }
+      .bubble { right: calc(100% - 130px); max-width: 190px; }
+      .first, .silence, .site-footer { width: calc(100% - 40px); }
+      .intro { margin-top: 64px; }
+      .week { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .week li { gap: 12px; padding: 10px; }
     }
-    @media (min-width: 601px) and (max-width: 1100px) {
-      .quiet-note { right: 12px; bottom: 8px; left: auto; }
+    /* own layout */
+    .site-header { position: static; width: min(1100px, calc(100% - 48px)); margin-inline: auto; padding: 28px 0 0; align-items: center; }
+    .tools { align-items: center; gap: 24px; }
+    .github-link::after { content: none; }
+    .theme-toggle { display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; }
+    .theme-toggle::before, .theme-toggle::after { content: none; }
+    .theme-toggle:active { transform: none; }
+    .theme-toggle:hover { color: var(--accent); }
+    .stage { display: block; min-height: 0; width: min(1100px, calc(100% - 48px)); margin-inline: auto; padding: 72px 0 0; text-align: left; }
+    h1 { font-size: clamp(34px, 5vw, 56px); }
+    .tag { color: var(--dim); }
+    .first { padding-top: 40px; }
+    @media (max-width: 600px) {
+      .site-header, .stage { width: calc(100% - 40px); }
+      .stage { padding-top: 48px; }
+    }
+    /* design pass */
+    .site-header, .stage, .first, .silence, .install, .site-footer { width: min(1040px, calc(100% - 48px)); margin-inline: auto; }
+    .stage { padding: 64px 0 0; text-align: center; }
+    h1 { font-size: clamp(38px, 6.2vw, 76px); letter-spacing: -.04em; line-height: 1.02; text-wrap: balance; }
+    .tag { margin-top: 18px; font-size: clamp(17px, 1.8vw, 21px); }
+    .first { padding-top: 112px; align-items: center; }
+    .window { position: relative; width: fit-content; max-width: 100%; }
+    .peek { position: absolute; right: 48px; bottom: calc(100% - 1px); width: 120px; height: 69px; }
+    .peek .head { fill: var(--ink); }
+    .peek .eyes path { stroke: #e6eaf2; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .peek .eyes path:last-child { stroke: var(--teal); }
+    .paw { position: absolute; top: -8px; z-index: 1; width: 26px; height: 16px; border-radius: 13px 13px 8px 8px; background: var(--ink); box-shadow: inset 0 0 0 1.5px #33405c; }
+    .paw.left { right: 150px; }
+    .paw.right { right: 40px; }
+    :root[data-theme="dark"] .peek .head, :root[data-theme="dark"] .paw { fill: #1b2745; background: #1b2745; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .peek .head { fill: #1b2745; } :root:not([data-theme="light"]) .paw { background: #1b2745; } }
+    .terminal-shell { padding: 0 28px 22px; border-radius: 14px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .55); }
+    :root[data-theme="dark"] .terminal-shell { border: 1px solid #1b2745; }
+    .bar { display: flex; align-items: center; gap: 8px; margin: 0 -28px 18px; padding: 14px 18px; border-bottom: 1px solid #1b2745; color: #8a94a8; font: 400 12px/1 "JetBrains Mono", monospace; }
+    .bar i { width: 10px; height: 10px; border-radius: 50%; background: #33405c; }
+    .bar span { margin-left: 10px; }
+    .keys { justify-content: center; margin-top: 28px; }
+    .silence { padding-top: 144px; text-align: center; }
+    .silence h2 { margin-bottom: 40px; font-size: clamp(28px, 4vw, 48px); letter-spacing: -.035em; }
+    .week li { min-height: 148px; border-radius: 12px; text-align: left; font-size: 20px; }
+    .week .ran { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .week .missed { border-width: 2px; }
+    .silence .caption { margin-top: 20px; }
+    .install { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; padding-top: 144px; }
+    .install h2 { margin-bottom: 16px; font-size: clamp(28px, 4vw, 48px); letter-spacing: -.035em; }
+    .install .description { font-size: 18px; }
+    .install .requirement { margin: 16px 0 0; }
+    .card { position: relative; min-width: 0; padding: 28px; border-radius: 14px; background: var(--ink); color: var(--paper); }
+    .card .commands { margin: 0; font-size: 13px; line-height: 30px; }
+    .card .copy-button { margin-top: 20px; border: 0; background: var(--paper); color: #0b1020; font-weight: 600; }
+    .card .copy-button:hover { background: var(--teal); color: #0b1020; }
+    .site-footer { margin-top: 144px; }
+    @media (max-width: 1080px) {
+      .window { width: 100%; max-width: 560px; }
+      .terminal-shell { padding: 0 16px 18px; }
+      .bar { margin-inline: -16px; }
+    }
+    @media (max-width: 760px) {
+      .install { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    }
+    @media (max-width: 600px) {
+      .site-header, .stage, .first, .silence, .install, .site-footer { width: calc(100% - 40px); }
+      .stage { padding-top: 40px; }
+      .first { padding-top: 88px; }
+      .peek { right: 28px; width: 96px; height: 55px; }
+      .paw.left { right: 106px; }
+      .paw.right { right: 20px; }
+      .silence, .install { padding-top: 96px; }
+      .week li { min-height: 96px; font-size: 17px; }
+      .card { padding: 20px; }
+      .card .commands { font-size: 12px; line-height: 24px; }
+      .site-footer { margin-top: 96px; }
     }
     .nowrap { white-space: nowrap; }
-    html:not(.js) .terminal-controls, html:not(.js) .copy-button { display: none; }
-    @media (min-width: 601px) and (max-width: 1080px) {
-      .terminal-code.mobile-state { font-size: 2.2vw; }
-      .terminal-wrap { width: min(520px, 100%); }
-    }
-    @media (min-width: 1081px) {
-      .terminal-wrap { width: fit-content; max-width: 100%; }
-      .terminal-code.desktop-state { width: max-content; padding-inline: 24px; }
-    }
-    @media (min-width: 1081px) and (max-height: 720px) {
-      .terminal-scene { padding-block: 12px; }
-      .terminal-controls { margin-top: 12px; }
-      .key-button kbd { width: 40px; height: 40px; }
-    }
-    @media (min-width: 1101px) {
-      .quiet-note { left: min(calc(76.4% + 3.2vw), calc(100% - 260px)); }
-    }
+    h2 { text-wrap: balance; line-height: 1.1; }
+    .site-header { padding-top: 22px; }
+    .stage { padding-top: 36px; }
+    .tag { margin-top: 12px; }
+    .first { padding-top: 84px; }
+    .terminal-code.desktop-state { font-size: clamp(10.5px, .903vw, 13px); line-height: 1.32; }
+    .bar { margin-bottom: 14px; padding-block: 11px; }
+    .peek { width: 132px; height: 76px; }
+    .peek .eyes path:last-child { animation: cursor 1.2s steps(1) infinite; }
+    @keyframes cursor { 50% { opacity: 0; } }
+    .paw { top: -9px; width: 30px; height: 19px; border-radius: 15px 15px 9px 9px; }
+    .paw::after { content: ""; position: absolute; left: 10px; bottom: 2px; width: 8px; height: 7px; border-inline: 1.5px solid #5b6782; }
+    .paw.left { right: 159px; }
+    .paw.right { right: 39px; }
+    @media (prefers-reduced-motion: reduce) { .peek .eyes path:last-child { animation: none; } }
     @media (max-width: 600px) {
-      .quiet-note { left: auto; right: 8px; bottom: 2px; max-width: none; padding: 6px 10px; }
-      .command-row { flex-direction: column; align-items: stretch; padding: 14px; }
-      .command-row code { overflow-wrap: normal; }
+      .stage { padding-top: 32px; }
+      .first { padding-top: 80px; }
+      .peek { width: 100px; height: 58px; }
+      .paw { width: 24px; height: 16px; }
+      .paw::after { left: 7px; }
+      .paw.left { right: 113px; }
+      .paw.right { right: 19px; }
+      .card .commands { font-size: 11px; }
     }
-    @media (prefers-reduced-motion: no-preference) {
-      html { scroll-behavior: smooth; }
-    }
+    /* timeline */
+    :root { --silent: #8a5a00; }
+    :root[data-theme="dark"] { --silent: #f0c674; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --silent: #f0c674; } }
+    .silence h2 { margin-bottom: 56px; }
+    .week { gap: 0; max-width: 760px; margin-inline: auto; grid-template-columns: repeat(6, 1fr); }
+    .week li, .week .ran, .week .missed { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 0; padding: 36px 0 0; border: 0; border-radius: 0; background: none; color: var(--fg); text-align: center; font-size: 16px; }
+    .week li::before { content: ""; position: absolute; top: 7px; right: 50%; width: 100%; border-top: 2px solid var(--fg); }
+    .week li:first-child::before { content: none; }
+    .week li::after { content: ""; position: absolute; top: 0; left: calc(50% - 8px); width: 16px; height: 16px; border: 2px solid var(--fg); border-radius: 50%; background: var(--fg); }
+    .week .missed { color: var(--silent); }
+    .week .missed::before { border-top: 2px dashed var(--silent); }
+    .week .missed::after { border-color: var(--silent); border-style: dashed; }
+    .week li::after { z-index: 1; }
+    .week .missed::after { background: var(--bg); }
+    .week small { color: var(--dim); }
+    .week .missed small { color: var(--silent); }
+    .silence .caption { margin-top: 40px; }
     @media (max-width: 600px) {
-      .hero-top { width: calc(100% - 40px); padding-top: 20px; }
-      .brand { font-size: 17px; }
-      .brand img { width: 32px; height: 32px; }
-      .hero { --city: min(24vh, 210px); }
-      .hero-copy { width: calc(100% - 32px); }
-      h1 { font-size: clamp(48px, 12.3vw, 60px); line-height: 1.02; letter-spacing: -.05em; }
-      .headline-line { max-width: 360px; margin-inline: auto; }
-      .hero-description { max-width: 330px; margin-top: 23px; font-size: 16px; }
-      .try-button { min-height: 58px; margin-top: 23px; }
-      .quiet-note { left: 16px; right: auto; bottom: calc(var(--city) * .3); max-width: 150px; font-size: 11px; }
-      .dark-window { x: 1084px; y: 204px; width: 54px; height: 54px; }
-      .terminal-scene { min-height: 0; padding: 64px 16px 72px; }
-      .terminal-code.mobile-state { font-size: 12px; }
-      .terminal-controls { gap: 12px; margin-top: 22px; }
-      .key-button { gap: 0; padding: 0; font-size: 12px; }
-      .key-button span { display: none; }
-      .key-button kbd { width: 56px; height: 56px; font-size: 17px; }
-      .run-scene { min-height: 0; padding: 72px 20px; }
-      .run-wrap h2 { margin-bottom: 28px; font-size: 48px; }
-      .command-row { gap: 8px; padding-left: 14px; }
-      .command-row code { font-size: 12px; }
-      .copy-button { min-width: 66px; min-height: 40px; font-size: 12px; }
-      .run-note { margin-top: 34px; font-size: 15px; }
+      .week { grid-template-columns: repeat(6, 1fr); gap: 0; }
+      .week li, .week .ran, .week .missed { min-height: 0; padding: 30px 0 0; font-size: 14px; }
+      .week small { font-size: 12px; }
     }
-    @media (max-width: 370px) {
-      h1 { font-size: 46px; }
-      .hero-description { max-width: 300px; }
-      .command-row code { font-size: 11px; }
-    }
-    @media (max-width: 600px) {
-      .site-footer { align-items: flex-start; flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-    }
+    /* the line draws itself; where the runs stop it slows down */
+    .week li:nth-child(1) { --at: 0ms; }
+    .week li:nth-child(2) { --at: 450ms; }
+    .week li:nth-child(3) { --at: 900ms; }
+    .week li:nth-child(4) { --at: 1700ms; }
+    .week li:nth-child(5) { --at: 2500ms; }
+    .week li:nth-child(6) { --at: 3300ms; }
+    .week.armed li::after, .week.armed li > * { opacity: 0; }
+    .week.armed li::after { transform: scale(.4); }
+    .week.armed li::before { clip-path: inset(0 100% 0 0); }
+    .week.armed.play li::before { clip-path: inset(0); transition: clip-path 450ms linear calc(var(--at) - 450ms); }
+    .week.armed.play .missed::before { transition-duration: 800ms; transition-delay: calc(var(--at) - 800ms); }
+    .week.armed.play li::after { opacity: 1; transform: scale(1); transition: opacity 200ms ease-out var(--at), transform 300ms cubic-bezier(.2, 1.6, .4, 1) var(--at); }
+    .week.armed.play li > * { opacity: 1; transition: opacity 250ms ease-out var(--at); }
+    @media print { .week.armed li::after, .week.armed li > * { opacity: 1; } .week.armed li::before { clip-path: none; } }
+    .theme-toggle { border-radius: 50%; }
+    .theme-toggle:hover { color: var(--fg); background: var(--soft); }
+    /* neutral hover on the controls */
+    .key-button:hover { border-color: var(--fg); color: var(--fg); background: var(--soft); }
+    .key-button[aria-disabled="true"]:hover { background: transparent; }
+    .github-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 5px; }
+    .card .copy-button:hover { background: #fff; color: #0b1020; }
   </style>
 </head>
 <body>
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <header class="hero-top">
-        <a class="brand" href="#top" aria-label="gh-tui home">
-          <img src="./logo.svg" width="32" height="32" alt="">
-          <span>gh-tui</span>
-        </a>
-        <a class="github-link" href="https://github.com/rouri404/gh-tui">GitHub</a>
-      </header>
-      <div class="hero-copy" id="top">
-        <h1 id="hero-title">
-          <span class="headline-line">Know what needs you.</span>
-          <span class="headline-line">Spot what went <span class="quiet-word">quiet.
-            <svg class="quiet-underline" viewBox="0 0 220 18" aria-hidden="true"><path d="M4 13C48 2 89 18 129 8S185 3 216 7"/></svg>
-          </span></span>
-        </h1>
-        <p class="hero-description">A terminal queue for the work that is waiting, and the job that stopped.</p>
-        <a class="try-button" href="#terminal" data-action="try">Try it</a>
-      </div>
-      <div class="city-scene">
-        <svg class="city-art" viewBox="0 0 1440 340" preserveAspectRatio="none" role="group" aria-labelledby="city-title city-description">
-          <title id="city-title">A quiet city at night</title>
-          <desc id="city-description">Rows of lit apartment windows, with one outlined window dark.</desc>
-          <g class="city-buildings">
-            <rect x="0" y="170" width="172" height="170"/>
-            <rect x="155" y="106" width="190" height="234"/>
-            <rect x="329" y="148" width="147" height="192"/>
-            <rect x="454" y="63" width="222" height="277"/>
-            <rect x="654" y="144" width="169" height="196"/>
-            <rect x="801" y="140" width="226" height="200"/>
-            <rect x="1008" y="151" width="192" height="189"/>
-            <rect x="1183" y="117" width="257" height="223"/>
-          </g>
-          <g aria-hidden="true">
-          <path class="lit-window" d="M24 196h14v22H24zM57 196h14v22H57zM91 196h14v22H91zM126 196h14v22h-14zM24 239h14v22H24zM57 239h14v22H57zM91 239h14v22H91zM126 239h14v22h-14zM24 282h14v22H24zM57 282h14v22H57zM91 282h14v22H91zM126 282h14v22h-14z"/>
-          <path class="lit-window" d="M178 132h15v22h-15zM211 132h15v22h-15zM245 132h15v22h-15zM279 132h15v22h-15zM313 132h15v22h-15zM178 174h15v22h-15zM211 174h15v22h-15zM245 174h15v22h-15zM279 174h15v22h-15zM313 174h15v22h-15zM178 216h15v22h-15zM211 216h15v22h-15zM245 216h15v22h-15zM279 216h15v22h-15zM313 216h15v22h-15zM178 258h15v22h-15zM211 258h15v22h-15zM245 258h15v22h-15zM279 258h15v22h-15zM313 258h15v22h-15z"/>
-          <path class="lit-window" d="M351 174h15v23h-15zM386 174h15v23h-15zM421 174h15v23h-15zM351 218h15v23h-15zM386 218h15v23h-15zM421 218h15v23h-15zM351 262h15v23h-15zM386 262h15v23h-15zM421 262h15v23h-15z"/>
-          <path class="lit-window" d="M475 87h16v24h-16zM510 87h16v24h-16zM546 87h16v24h-16zM582 87h16v24h-16zM618 87h16v24h-16zM475 130h16v24h-16zM510 130h16v24h-16zM546 130h16v24h-16zM582 130h16v24h-16zM618 130h16v24h-16zM475 173h16v24h-16zM510 173h16v24h-16zM546 173h16v24h-16zM582 173h16v24h-16zM618 173h16v24h-16zM475 216h16v24h-16zM510 216h16v24h-16zM546 216h16v24h-16zM582 216h16v24h-16zM618 216h16v24h-16zM475 259h16v24h-16zM510 259h16v24h-16zM546 259h16v24h-16zM582 259h16v24h-16zM618 259h16v24h-16z"/>
-          <path class="lit-window" d="M676 171h15v23h-15zM711 171h15v23h-15zM746 171h15v23h-15zM781 171h15v23h-15zM676 215h15v23h-15zM711 215h15v23h-15zM746 215h15v23h-15zM781 215h15v23h-15zM676 259h15v23h-15zM711 259h15v23h-15zM746 259h15v23h-15zM781 259h15v23h-15z"/>
-          <path class="lit-window" d="M824 156h17v25h-17zM861 156h17v25h-17zM898 156h17v25h-17zM935 156h17v25h-17zM972 156h17v25h-17zM824 199h17v25h-17zM861 199h17v25h-17zM898 199h17v25h-17zM935 199h17v25h-17zM972 199h17v25h-17zM824 242h17v25h-17zM861 242h17v25h-17zM898 242h17v25h-17zM935 242h17v25h-17zM972 242h17v25h-17zM824 285h17v25h-17zM861 285h17v25h-17zM898 285h17v25h-17zM935 285h17v25h-17zM972 285h17v25h-17z"/>
-          <path class="lit-window" d="M1030 176h16v23h-16zM1067 176h16v23h-16zM1104 176h16v23h-16zM1141 176h16v23h-16zM1030 220h16v23h-16zM1067 220h16v23h-16zM1141 220h16v23h-16zM1030 264h16v23h-16zM1067 264h16v23h-16zM1104 264h16v23h-16zM1141 264h16v23h-16z"/>
-          <path class="lit-window" d="M1204 142h17v24h-17zM1243 142h17v24h-17zM1282 142h17v24h-17zM1321 142h17v24h-17zM1204 186h17v24h-17zM1243 186h17v24h-17zM1282 186h17v24h-17zM1321 186h17v24h-17zM1204 230h17v24h-17zM1243 230h17v24h-17zM1282 230h17v24h-17zM1321 230h17v24h-17zM1204 274h17v24h-17zM1243 274h17v24h-17zM1282 274h17v24h-17zM1321 274h17v24h-17z"/>
-          </g>
-          <g class="quiet-window" aria-hidden="true">
-            <rect class="dark-window" x="1092" y="204" width="46" height="54" rx="1"/>
-          </g>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="gh-tui home">
+        <img src="./logo.svg" width="32" height="32" alt="">
+        <span>gh-tui</span>
+      </a>
+      <div class="tools"><a class="github-link" href="https://github.com/rouri404/gh-tui">GitHub</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Light or dark"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div>
+    </header>
+    <main>
+      <section class="stage" aria-labelledby="name">
+        <h1 id="name">Some jobs fail by going quiet.</h1>
+        <p class="tag">An offline terminal queue for GitHub-themed work.</p>
+        </section>
+      <div class="first" id="queue">
+        <div class="window">
+        <svg class="peek" viewBox="0 0 160 92" aria-hidden="true">
+          <path class="head" d="M22 92V8l34 24h48l34-24v84Z"/>
+          <g class="eyes"><path d="M52 50l14 11-14 11" fill="none"/><path d="M90 72h24" fill="none"/></g>
         </svg>
-        <svg class="cat-art" viewBox="0 0 160 250" role="img" aria-label="A pale cat sitting on a rooftop, facing the unlit window">
-          <path class="cat-shape" d="M49 247v-28c0-22 14-41 38-54-2-8-3-17-3-26L77 19l37 31c17-8 38-8 55 1l31-31-4 103c-1 32-20 51-51 57 23 13 35 31 35 54v13h-29v-23h-25v23H98v-23H77v23H49Zm12-32c-28 5-48-9-48-30 0-16 11-27 25-25 12 1 19 12 14 22-4 8-14 8-19 2-1 11 13 18 35 14l-7 17Z"/>
-          <g class="cat-eyes cat-blink" aria-hidden="true">
-            <text x="111" y="118">&gt;</text>
-            <text x="143" y="118">_</text>
-          </g>
-        </svg>
-      </div>
-      <div class="quiet-note" id="quiet-note">nightly.yml. No run for 3 days.</div>
-    </section>
-
-    <section class="terminal-scene" id="terminal" aria-label="Interactive gh-tui sample queue">
-      <div class="terminal-wrap">
-        <div class="terminal-shell" tabindex="-1" role="region" aria-label="Sample queue">
-          <span id="demo-position" class="copy-status" aria-live="polite">1 / 6</span>
-          <div class="desktop-renders" id="desktop-states" aria-label="120 column terminal renders">
-            <pre class="go-state desktop-state terminal-code" data-state="0">&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+        <span class="paw left" aria-hidden="true"></span><span class="paw right" aria-hidden="true"></span>
+        <div class="terminal-shell" role="region" aria-label="Sample queue">
+          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>gh-tui --demo</span></p>
+          <span id="demo-position" class="sr-only" aria-live="polite">6 of 6. nightly.yml, demo/backup, scheduled run missing for 3 days. Next: view workflow.</span>
+          <div class="desktop-renders" id="desktop-states" aria-hidden="true">
+<pre class="go-state desktop-state terminal-code" data-state="0" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>
 &#32;<span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Limit&#32;login&#32;attempts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">2d</span><span class="term-selection">&#32;</span>&#32;&#32;<span class="term-divider">│</span>
@@ -564,7 +323,7 @@
 
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-            <pre class="go-state desktop-state terminal-code" data-state="1" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+<pre class="go-state desktop-state terminal-code" data-state="1" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Fix&#32;menu&#32;focus</span>
 &#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
@@ -595,7 +354,7 @@
 
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-            <pre class="go-state desktop-state terminal-code" data-state="2" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+<pre class="go-state desktop-state terminal-code" data-state="2" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Switch&#32;blog&#32;font</span>
 &#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
@@ -626,7 +385,7 @@
 
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-            <pre class="go-state desktop-state terminal-code" data-state="3" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+<pre class="go-state desktop-state terminal-code" data-state="3" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Cache&#32;account&#32;lookups</span>
 &#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
@@ -657,7 +416,7 @@
 
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-            <pre class="go-state desktop-state terminal-code" data-state="4" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+<pre class="go-state desktop-state terminal-code" data-state="4" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">Document&#32;API&#32;timeouts</span>
 &#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>
@@ -688,7 +447,7 @@
 
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
-            <pre class="go-state desktop-state terminal-code" data-state="5" hidden>&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
+<pre class="go-state desktop-state terminal-code" data-state="5">&#32;<span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;6&#32;items&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-teal">2&#32;waiting</span>&#32;&#32;&#32;<span class="term-red">1&#32;blocked</span>&#32;&#32;&#32;<span class="term-amber">1&#32;silent</span>
 &#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-divider">│</span>
 &#32;<span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>&#32;&#32;<span class="term-gray term-bold">2</span>&#32;<span class="term-divider">─────────────────────────────────────────────────</span>&#32;&#32;<span class="term-divider">│</span>&#32;&#32;<span class="term-bold">nightly.yml</span>
 &#32;&#32;&#32;<span class="term-bold">Limit&#32;login&#32;attempts</span>&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="term-gray">2d</span>&#32;&#32;&#32;<span class="term-divider">│</span>&#32;&#32;demo/backup&#32;·&#32;main
@@ -720,8 +479,8 @@
 &#32;<span class="term-bold">j/k</span><span class="term-gray">&#32;move</span>&#32;&#32;&#32;<span class="term-bold">enter</span><span class="term-gray">&#32;open</span>&#32;&#32;&#32;<span class="term-bold">/</span><span class="term-gray">&#32;filter</span>&#32;&#32;&#32;<span class="term-bold">?</span><span class="term-gray">&#32;help</span>&#32;&#32;&#32;<span class="term-bold">q/ctrl+c</span><span class="term-gray">&#32;quit</span>
 </pre>
           </div>
-          <div class="mobile-renders" id="mobile-states" aria-label="40 column terminal renders">
-            <pre class="go-state mobile-state terminal-code" data-state="0"><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;1/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+          <div class="mobile-renders" id="mobile-states" aria-hidden="true">
+<pre class="go-state mobile-state terminal-code" data-state="0" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;1/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Limit&#32;login&#32;attempts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">2d</span><span class="term-selection">&#32;</span>
@@ -731,7 +490,7 @@
 <span class="term-teal">Next:&#32;</span>Review
 <span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
 </pre>
-            <pre class="go-state mobile-state terminal-code" data-state="1" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;2/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+<pre class="go-state mobile-state terminal-code" data-state="1" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;2/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-teal term-bold"><span class="term-symbol">●</span>&#32;WAITING&#32;FOR&#32;YOU</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Fix&#32;menu&#32;focus</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">5h</span><span class="term-selection">&#32;</span>
@@ -741,7 +500,7 @@
 <span class="term-teal">Next:&#32;</span>Review
 <span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
 </pre>
-            <pre class="go-state mobile-state terminal-code" data-state="2" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;3/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+<pre class="go-state mobile-state terminal-code" data-state="2" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;3/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-green term-bold"><span class="term-symbol">✓</span>&#32;READY&#32;TO&#32;MERGE</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Switch&#32;blog&#32;font</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">1d</span><span class="term-selection">&#32;</span>
@@ -751,7 +510,7 @@
 <span class="term-teal">Next:&#32;</span>Merge
 <span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
 </pre>
-            <pre class="go-state mobile-state terminal-code" data-state="3" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;4/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+<pre class="go-state mobile-state terminal-code" data-state="3" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;4/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-red term-bold"><span class="term-symbol">✗</span>&#32;YOUR&#32;PRS&#32;BLOCKED</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Cache&#32;account&#32;lookups</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>
@@ -761,7 +520,7 @@
 <span class="term-teal">Next:&#32;</span>View&#32;failure
 <span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
 </pre>
-            <pre class="go-state mobile-state terminal-code" data-state="4" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;5/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+<pre class="go-state mobile-state terminal-code" data-state="4" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;5/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-gray term-bold"><span class="term-symbol">○</span>&#32;ASSIGNED&#32;TO&#32;YOU</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">Document&#32;API&#32;timeouts</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">9d</span><span class="term-selection">&#32;</span>
@@ -771,7 +530,7 @@
 <span class="term-teal">Next:&#32;</span>Open
 <span class="term-gray">J&#32;next&#32;&#32;K&#32;previous&#32;&#32;G&#32;last</span>
 </pre>
-            <pre class="go-state mobile-state terminal-code" data-state="5" hidden><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;6/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+<pre class="go-state mobile-state terminal-code" data-state="5"><span class="term-teal">&gt;_</span>&#32;<span class="term-bold">gh-tui</span>&#32;&#32;6/6&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
 
 <span class="term-amber term-bold"><span class="term-symbol">▯</span>&#32;QUIETLY&#32;STALLED</span>
 <span class="term-teal term-selection">▌&#32;</span><span class="term-selection term-bold">nightly.yml</span><span class="term-selection">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;</span><span class="term-gray term-selection">3d</span><span class="term-selection">&#32;</span>
@@ -783,44 +542,47 @@
 </pre>
           </div>
         </div>
-        <div class="terminal-controls" role="group" aria-label="Move through sample queue">
-          <button class="key-button" type="button" data-action="previous" aria-label="Previous item, K">
-            <kbd aria-hidden="true">K</kbd><span>previous</span>
-          </button>
-          <button class="key-button" type="button" data-action="next" aria-label="Next item, J">
-            <kbd aria-hidden="true">J</kbd><span>next</span>
-          </button>
-          <button class="key-button" type="button" data-action="last" aria-label="Last item, G">
-            <kbd aria-hidden="true">G</kbd><span>last</span>
-          </button>
         </div>
-      </div>
-    </section>
+        <div class="keys" role="group" aria-label="Move through sample queue">
+          <button class="button key-button" type="button" data-action="previous" aria-label="Previous item, K">K</button>
+          <button class="button key-button" type="button" data-action="next" aria-label="Next item, J" aria-disabled="true">J</button>
+          <p>Press K to move up the queue.</p>
+        </div>
+        </div>
+      <section class="silence" aria-labelledby="silence-title">
+        <h2 id="silence-title">nightly.yml has not run for 3 days.</h2>
+        <ol class="week">
+          <li class="ran"><span>Mon</span> <small>Ran</small></li>
+          <li class="ran"><span>Tue</span> <small>Ran</small></li>
+          <li class="ran"><span>Wed</span> <small>Ran</small></li>
+          <li class="missed"><span>Thu</span> <small>No run</small></li>
+          <li class="missed"><span>Fri</span> <small>No run</small></li>
+          <li class="missed"><span>Sat</span> <small>No run</small></li>
+        </ol>
+        <p class="caption">Sample data. Expected daily at 02:00 UTC. Detecting missed runs is planned, not built.</p>
+      </section>
+      <section class="install" aria-labelledby="install-title">
+        <div class="lead">
+          <h2 id="install-title">Run it yourself.</h2>
+          <p class="description">gh-tui is an offline terminal demo: a queue of GitHub-themed work, filled with sample data.</p>
+          <p class="requirement">Needs Go 1.26 and a 60x15 terminal.</p>
+        </div>
+        <div class="card">
+          <pre class="commands"><code id="run-commands">git clone <span class="nowrap">https://github.com/rouri404/gh-tui.git</span>
+cd gh-tui
+go run ./cmd/gh-tui --demo</code></pre>
+          <button class="copy-button" type="button" data-copy="run-commands">Copy</button>
+          <span class="sr-only" id="copy-status" role="status"></span>
+        </div>
+      </section>
 
-    <section class="run-scene" aria-labelledby="run-title">
-      <div class="run-wrap">
-        <h2 id="run-title">Run it locally.</h2>
-        <div class="command-row">
-          <code id="clone-command">git clone <span class="nowrap">https://github.com/rouri404/gh-tui.git</span> &amp;&amp; cd <span class="nowrap">gh-tui</span></code>
-          <button class="copy-button" type="button" data-copy="clone-command">Copy</button>
-        </div>
-        <div class="command-row">
-          <code id="build-command">go build -o gh-tui ./cmd/gh-tui</code>
-          <button class="copy-button" type="button" data-copy="build-command">Copy</button>
-        </div>
-        <div class="command-row">
-          <code id="demo-command">./gh-tui --demo</code>
-          <button class="copy-button" type="button" data-copy="demo-command">Copy</button>
-        </div>
-        <p class="run-note">Needs Go 1.26. Offline demo with sample data. Schedule detection is planned.</p>
-        <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <span>MIT License</span>
-    <a href="https://github.com/rouri404/gh-tui">github.com/rouri404/gh-tui</a>
-  </footer>
+    </main>
+    <footer class="site-footer">
+      <span>MIT License</span>
+      <a href="https://github.com/rouri404/gh-tui">github.com/rouri404/gh-tui</a>
+      <span>Not affiliated with GitHub</span>
+    </footer>
+  </div>
   <script src="./demo.js" defer></script>
 </body>
 </html>

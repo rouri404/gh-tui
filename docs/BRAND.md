@@ -31,19 +31,18 @@ Use the icon beside the lowercase name `gh-tui` in JetBrains Mono Bold, with a
 
 | Use | Typeface | Weight |
 |---|---|---:|
-| Headings | Bricolage Grotesque | 700 |
-| Body copy | Bricolage Grotesque | 400 |
+| Headings | Familjen Grotesk | 600 |
+| Body copy | Familjen Grotesk | 400 |
 | Code, terminal, and brand name | JetBrains Mono | 700 for the name |
 
 ## Colors
 
 | Context | Meaning | Hex |
 |---|---|---|
-| Page | Background | `#0F1A33` |
-| Page | Text | `#E6EAF2` |
-| Page | Secondary | `#8A94A8` |
-| Page | Highlight | `#2DD4BF` |
-| Page | Failure | `#F87171` |
+| Page, light | Background, text, accent | `#EEF1F4`, `#14213D`, `#0F766E` |
+| Page, light | Secondary, missed run | `#4A566E`, `#8A5A00` |
+| Page, dark | Background, text, accent | `#0F1A33`, `#E6EAF2`, `#2DD4BF` |
+| Page, dark | Secondary, missed run | `#8A94A8`, `#F0C674` |
 | Terminal | Background | `#0B1020` |
 | Terminal | Text | `#E6EAF2` |
 | Terminal | Secondary | `#8A94A8` |

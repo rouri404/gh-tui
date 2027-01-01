@@ -107,38 +107,36 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, required := range []string{
+		`<title>gh-tui: some jobs fail by going quiet</title>`,
 		`property="og:title"`,
 		`property="og:description"`,
 		`property="og:image"`,
+		`name="twitter:image"`,
 		`name="theme-color" content="#0F1A33"`,
-		`clamp(48px, min(7vw, 12vh), 140px)`,
-		`A terminal queue for the work that is waiting, and the job that stopped.`,
-		`nightly.yml. No run for 3 days.`,
-		`40ch`,
-		`font-size: 12px`,
+		`clamp(38px, 6.2vw, 76px)`,
+		`FamiljenGrotesk-latin.woff2`,
+		`Some jobs fail by going quiet.`,
+		`gh-tui is an offline terminal demo: a queue of GitHub-themed work, filled with sample data.`,
+		`An offline terminal queue for GitHub-themed work.`,
+		"git clone <span class=\"nowrap\">https://github.com/rouri404/gh-tui.git</span>\ncd gh-tui\ngo run ./cmd/gh-tui --demo</code>",
+		`Needs Go 1.26 and a 60x15 terminal.`,
+		`Press K to move up the queue.`,
+		`width: 120ch`,
+		`width: 40ch`,
 		`.term-divider`,
 		`.term-selection`,
 		`id="desktop-states"`,
 		`id="mobile-states"`,
+		`aria-live="polite"`,
 		`data-action="next"`,
 		`data-action="previous"`,
-		`data-action="last"`,
-		`Offline demo with sample data. Schedule detection is planned.`,
-		`go build -o gh-tui ./cmd/gh-tui`,
-		`./gh-tui --demo`,
+		`html:not(.js) .keys, html:not(.js) .copy-button { display: none; }`,
+		`nightly.yml has not run for 3 days.`,
+		`Sample data. Expected daily at 02:00 UTC. Detecting missed runs is planned, not built.`,
+		`border-style: dashed`,
 		`class="github-link" href="https://github.com/rouri404/gh-tui">GitHub</a>`,
 		`MIT License`,
-		`https://github.com/rouri404/gh-tui`,
-		`class="city-buildings"`,
-		`fill: #1B2745`,
-		`preserveAspectRatio="none"`,
-		`class="dark-window" x="1092" y="204" width="46" height="54"`,
-		`height: calc(var(--city) * .66)`,
-		`fill: #E6EAF2`,
-		`#14213D`,
-		`width: 56px`,
-		`height: 56px`,
-		`translateY(5px)`,
+		`Not affiliated with GitHub`,
 		`class="site-footer"`,
 	} {
 		if !strings.Contains(string(site), required) {
@@ -147,23 +145,31 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 	}
 	for _, forbidden := range []string{
 		"Works today", "Planned", "<ul", "<table", "https://fonts.googleapis.com",
-		"terminal-topline", "city-roofs", "cat-mark", `<image href="./logo.svg"`,
+		"gradient(", "feTurbulence", "city-", "cat-art", "quiet-note", "quiet-underline",
+		"try-button", "command-row", `data-action="last"`, `data-action="try"`,
 	} {
 		if strings.Contains(string(site), forbidden) {
 			t.Errorf("site contains forbidden fragment %q", forbidden)
 		}
 	}
-	if count := strings.Count(string(site), `class="cat-art"`); count != 1 {
-		t.Errorf("site has %d rooftop cat illustrations, want exactly one", count)
-	}
-	if count := strings.Count(string(site), `class="dark-window"`); count != 1 {
-		t.Errorf("site has %d oversized dark windows, want exactly one", count)
+	// Without JavaScript each set must show only the stalled workflow, the last item.
+	last := strconv.Itoa(len(demo.Queue()) - 1)
+	for _, class := range []string{"desktop-state", "mobile-state"} {
+		re := regexp.MustCompile(`<pre class="go-state ` + class + ` terminal-code" data-state="(\d+)"( hidden)?`)
+		for _, match := range re.FindAllStringSubmatch(string(site), -1) {
+			if visible := match[2] == ""; visible != (match[1] == last) {
+				t.Errorf("%s state %s visible = %t in static HTML", class, match[1], visible)
+			}
+		}
 	}
 	script, err := os.ReadFile("../../site/demo.js")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{`event.key.toLowerCase()`, `if (key === "j")`, `if (key === "k")`, `if (key === "g")`, `navigator.clipboard.writeText`} {
+	for _, required := range []string{
+		`j: selected + 1`, `k: selected - 1`, `g: 0`, `G: count - 1`,
+		`!terminalInView()`, `navigator.clipboard.writeText`,
+	} {
 		if !strings.Contains(string(script), required) {
 			t.Errorf("site interaction script omits %q", required)
 		}
