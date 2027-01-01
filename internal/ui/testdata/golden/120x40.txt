@@ -1,0 +1,40 @@
+ ▮▮▮▯ gh-tui                                                          │                                         6 items
+                                                                      │
+ ● WAITING FOR YOU  2                                                 │sample/api
+ ▌ sample/api #42  Limit login attempts                               │Limit login attempts
+     review requested 2d ago                                          │
+   sample/web #17  Fix menu focus                                     │Next: Review
+     team review requested 5h ago                                     │+184 -32   6 files   checks ok 12/12
+                                                                      │
+ ✓ READY TO MERGE  1                                                  │Blocks repeated login attempts after a short
+   demo/site #3    Switch blog font                                   │burst.
+     approved, checks ok, no conflict                                 │
+                                                                      │
+ ✗ YOUR PRS BLOCKED  1                                                │
+   sample/api #39  Cache account lookups                              │
+     CI failed: integration-check                                     │
+                                                                      │
+ ○ ASSIGNED TO YOU  1                                                 │
+   sample/docs #8  Document API timeouts                              │
+     assigned to you, inactive for 9d                                 │
+                                                                      │
+ ▯ QUIETLY STALLED  1                                                 │
+   demo/backup     nightly.yml                                        │
+     scheduled run missing for 3d                                     │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+ j/k move  enter open  / filter  ? help  q quit                       │

@@ -1,0 +1,15 @@
+ ▮▮▮▯ gh-tui                                        6 items
+
+ ● WAITING FOR YOU  2
+ ▌ sample/api #42  Limit login attempts
+     review requested 2d ago
+   sample/web #17  Fix menu focus
+     team review requested 5h ago
+
+ ✓ READY TO MERGE  1
+   demo/site #3    Switch blog font
+     approved, checks ok, no conflict
+
+ ✗ YOUR PRS BLOCKED  1
+
+ j/k move  enter open  / filter  ? help  q quit
