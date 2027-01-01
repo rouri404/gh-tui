@@ -59,7 +59,7 @@ func renderWideQueue(m Model, items []domain.QueueItem) string {
 
 	lines := []string{
 		splitLine(
-			themed(theme.Highlight, "▮▮▮▯ gh-tui"),
+			tuiWordmark(),
 			strings.Repeat(" ", max(0, previewWidth-lipgloss.Width(itemCount(len(items)))))+itemCount(len(items)),
 			listWidth,
 		),
@@ -259,10 +259,14 @@ func renderPage(m Model, body []string, footerText string) string {
 }
 
 func headerLine(width, count int) string {
-	brand := themed(theme.Highlight, "▮▮▮▯ gh-tui")
+	brand := tuiWordmark()
 	countText := itemCount(count)
 	spaces := max(1, width-lipgloss.Width(brand)-lipgloss.Width(countText))
 	return marginLine(brand + strings.Repeat(" ", spaces) + countText)
+}
+
+func tuiWordmark() string {
+	return themed(theme.Highlight, ">_") + " " + themed(theme.Bold, "gh-tui")
 }
 
 func itemCount(count int) string {

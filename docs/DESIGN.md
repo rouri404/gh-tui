@@ -7,7 +7,7 @@ empty, dashed slot. The selected visual direction is the calm ledger.
 
 ## Queue
 
-- The header is `▮▮▮▯ gh-tui` with the live item count aligned to the right.
+- The header is `>_ gh-tui` with the sample item count aligned to the right.
 - Group order is waiting, ready, blocked, assigned, then quietly stalled.
 - Each group header uses its fixed symbol, exact label, bold weight, semantic
   color, and a count computed from the queue data.

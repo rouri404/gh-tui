@@ -1,48 +1,98 @@
 # gh-tui Brand
 
-## Mark
+## Essence
 
-The mark is four vertical rhythm slots:
+**Know what needs you. Spot what went quiet.**
 
-- Three solid bars at `x=4, 20, 36`, `y=12`, `8x40`.
-- One empty slot at `x=53`, `y=13`, `6x38`, with a `2`-unit dashed stroke.
-- SVG viewport: `0 0 64 64`.
-- Light mark: `#14213D`; dark mark: `#E6EAF2`.
-- No backdrop, gradient, shadow, rounded corner, or external logo.
+Silence is the alert. A run that did not happen matters as much as one that
+failed. The voice is calm, direct, and precise: a colleague on call, not a
+salesperson.
 
-The empty fourth slot is the missing run: **silence is the alert**.
+The project is independent. Do not use the Octocat or GitHub logo, or imply an
+affiliation.
 
-## Terminal wordmark
+## Logo
 
-```text
-▮▮▮▯ gh-tui
-```
+`assets/logo.svg` is the approved icon. `assets/favicon.svg`,
+`site/logo.svg`, and `site/favicon.svg` use the same SVG exactly.
 
-Use the three filled blocks and one empty block together. Do not substitute
-other glyphs or add a badge around them.
+- ViewBox: `0 0 64 64`; the background is part of the mark.
+- Minimum rendered size: `16px`.
+- Keep clear space equal to one quarter of the icon width on every side.
+- Do not distort, rotate, recolor, shade, or separate the cat shape from its
+  background.
 
-## TUI semantic colors
+## Lockup
 
-| Meaning | Color |
-|---|---|
-| Highlight | `#2DD4BF` |
-| Warning | `#F0C674` |
-| Failure | `#F87171` |
-| Success | `#86EFAC` |
-| Secondary | `#8A94A8` |
+Use the icon beside the lowercase name `gh-tui` in JetBrains Mono Bold, with a
+`12px` gap. The site header icon is `32px`. In the TUI, use `>_ gh-tui`.
 
-Normal text uses the terminal default. Never set a TUI background color. Color
-must accompany the specified text or symbol and must degrade to 16-color and
-`NO_COLOR` terminals.
+## Typography
+
+| Use | Typeface | Weight |
+|---|---|---:|
+| Headings | Bricolage Grotesque | 700 |
+| Body copy | Bricolage Grotesque | 400 |
+| Code, terminal, and brand name | JetBrains Mono | 700 for the name |
+
+## Colors
+
+| Context | Meaning | Hex |
+|---|---|---|
+| Page | Background | `#EEF1F4` |
+| Page | Text | `#14213D` |
+| Page | Secondary | `#4A566E` |
+| Page | Highlight | `#0F766E` |
+| Page | Failure | `#C2362B` |
+| Terminal | Background | `#0B1020` |
+| Terminal | Text | `#E6EAF2` |
+| Terminal | Secondary | `#8A94A8` |
+| Terminal | Highlight | `#2DD4BF` |
+| Terminal | Warning | `#F0C674` |
+| Terminal | Failure | `#F87171` |
+| Terminal | Success | `#86EFAC` |
+
+In the TUI, use the terminal's default text color and background. Do not paint
+the background or force the primary text color. Pair every semantic color with
+a symbol or text label; color is never the only signal. Support 16-color
+terminals and `NO_COLOR`.
+
+## Contrast
+
+Ratios use the WCAG relative-luminance formula, rounded to two decimals.
+Text combinations meet the 4.5:1 AA threshold; logo strokes are non-text
+graphics and exceed 3:1.
+
+| Foreground | Background | Use | Contrast |
+|---|---|---|---:|
+| `#14213D` | `#EEF1F4` | Page text | 14.09:1 |
+| `#4A566E` | `#EEF1F4` | Page secondary | 6.51:1 |
+| `#0F766E` | `#EEF1F4` | Page highlight | 4.83:1 |
+| `#C2362B` | `#EEF1F4` | Page failure | 4.80:1 |
+| `#E6EAF2` | `#0B1020` | Terminal text | 15.70:1 |
+| `#8A94A8` | `#0B1020` | Terminal secondary | 6.20:1 |
+| `#2DD4BF` | `#0B1020` | Terminal highlight | 10.17:1 |
+| `#F0C674` | `#0B1020` | Terminal warning | 11.75:1 |
+| `#F87171` | `#0B1020` | Terminal failure | 6.84:1 |
+| `#86EFAC` | `#0B1020` | Terminal success | 13.48:1 |
+| `#E6EAF2` | `#14213D` | Logo cat | 13.25:1 |
+| `#14213D` | `#E6EAF2` | Logo terminal chevron | 13.25:1 |
+| `#0F766E` | `#E6EAF2` | Logo terminal stroke | 4.54:1 |
 
 ## Queue symbols
 
-| Queue group | Symbol |
+| Meaning | Symbol |
 |---|---|
-| WAITING FOR YOU | `●` |
-| READY TO MERGE | `✓` |
-| YOUR PRS BLOCKED | `✗` |
-| ASSIGNED TO YOU | `○` |
-| QUIETLY STALLED | `▯` |
+| Waiting for you | `●` |
+| Ready | `✓` |
+| Blocked | `✗` |
+| Assigned | `○` |
+| Quietly stalled | `▯` |
 | Selected row | `▌` |
 | Wide-screen divider | `│` |
+
+## Voice examples
+
+**Do:** “Run missing for 3d. View workflow.”
+
+**Do not:** “Powerful insights keep you in your flow!”

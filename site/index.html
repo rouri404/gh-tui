@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="gh-tui, shown with fictional sample data.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <title>gh-tui</title>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("./fonts/BricolageGrotesque-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./fonts/JetBrainsMono-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 100 800;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --page: #EEF1F4;
+      --ink: #14213D;
+      --muted: #4A566E;
+      --teal: #0F766E;
+      --red: #C2362B;
+      --terminal: #0B1020;
+      --terminal-text: #E6EAF2;
+      --tui-teal: #2DD4BF;
+      --tui-amber: #F0C674;
+      --tui-red: #F87171;
+      --tui-green: #86EFAC;
+      --tui-gray: #8A94A8;
+      --text-font: "Bricolage Grotesque", sans-serif;
+      --code-font: "JetBrains Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--page); }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 17px/1.5 var(--text-font);
+    }
+    a { color: var(--teal); text-underline-offset: 8px; }
+    a:hover { color: var(--ink); }
+    a:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 8px;
+    }
+    .container {
+      width: min(1080px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 24px;
+      border-bottom: 1px solid var(--muted);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-family: var(--code-font);
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .brand img {
+      display: block;
+      width: 32px;
+      height: 32px;
+    }
+    .source-link { font-size: 14px; }
+    code { font-family: var(--code-font); }
+    h1, h2, p, figure { margin: 0; }
+    .intro { padding-block: 96px 48px; }
+    h1 {
+      max-width: 1080px;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+    .intro p {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .timeline { padding-bottom: 48px; }
+    .timeline svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .sample-note { color: var(--teal); }
+    .terminal {
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--terminal);
+      color: var(--terminal-text);
+    }
+    .terminal pre {
+      width: max-content;
+      margin: 0;
+      padding: 16px 0;
+      color: inherit;
+      font: 14px/1.5 var(--code-font);
+      white-space: pre;
+      transform-origin: top left;
+    }
+    .terminal .wide { display: block; }
+    .terminal .narrow { display: none; }
+    .term-mark { color: var(--tui-teal); }
+    .term-group { font-weight: 700; }
+    .term-waiting { color: var(--tui-teal); }
+    .term-ready { color: var(--tui-green); }
+    .term-blocked { color: var(--tui-red); }
+    .term-assigned { color: var(--tui-gray); }
+    .term-stalled { color: var(--tui-amber); }
+    .term-selected { color: var(--tui-teal); }
+    .term-selected-title { font-weight: 700; }
+    .term-secondary { color: var(--tui-gray); }
+    .term-next { color: var(--tui-teal); }
+    .term-name { font-weight: 700; }
+    .terminal-caption {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .section { padding-block: 96px 48px; }
+    h2 {
+      margin-bottom: 24px;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+    .list-title {
+      margin-bottom: 24px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li {
+      padding-block: 16px;
+      border-top: 1px solid var(--muted);
+      color: var(--muted);
+    }
+    li a { color: var(--ink); }
+    .install {
+      padding-top: 48px;
+      border-top: 1px solid var(--muted);
+    }
+    .install h2 { margin-bottom: 24px; }
+    .commands {
+      margin: 0;
+      color: var(--teal);
+      font: 14px/1.8 var(--code-font);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding-block: 48px 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--ink); }
+    .narrow-only { display: none; }
+    @media (max-width: 768px) {
+      .terminal .wide { display: none; }
+      .terminal .narrow { display: block; }
+      .terminal-caption { justify-content: flex-start; }
+      .lists { grid-template-columns: 1fr; gap: 48px; }
+      footer { flex-direction: column; }
+    }
+    @media (max-width: 383px) {
+      .terminal .narrow { transform: scaleX(0.61); }
+    }
+    @media (min-width: 384px) and (max-width: 431px) {
+      .terminal .narrow { transform: scaleX(0.68); }
+    }
+    @media (min-width: 432px) and (max-width: 479px) {
+      .terminal .narrow { transform: scaleX(0.74); }
+    }
+    @media (min-width: 480px) and (max-width: 527px) {
+      .terminal .narrow { transform: scaleX(0.85); }
+    }
+    @media (min-width: 528px) and (max-width: 575px) {
+      .terminal .narrow { transform: scaleX(0.9); }
+    }
+    @media (min-width: 576px) and (max-width: 623px) {
+      .terminal .narrow { transform: scaleX(0.94); }
+    }
+    @media (min-width: 624px) and (max-width: 671px) {
+      .terminal .narrow { transform: scaleX(0.97); }
+    }
+    @media (min-width: 672px) and (max-width: 768px) {
+      .terminal .narrow { transform: scaleX(0.99); }
+    }
+    @media (min-width: 769px) and (max-width: 831px) {
+      .terminal .wide { transform: scaleX(0.71); }
+    }
+    @media (min-width: 832px) and (max-width: 895px) {
+      .terminal .wide { transform: scaleX(0.75); }
+    }
+    @media (min-width: 896px) and (max-width: 959px) {
+      .terminal .wide { transform: scaleX(0.81); }
+    }
+    @media (min-width: 960px) and (max-width: 1023px) {
+      .terminal .wide { transform: scaleX(0.87); }
+    }
+    @media (min-width: 1024px) and (max-width: 1080px) {
+      .terminal .wide { transform: scaleX(0.94); }
+    }
+    @media (max-width: 600px) {
+      .container { width: calc(100% - 48px); }
+      .intro { padding-block: 48px; }
+      h1 { font-size: 40px; }
+      .section { padding-block: 48px; }
+      .install { padding-top: 48px; }
+      footer { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="container top">
+    <a class="brand" href="./" aria-label="gh-tui home">
+      <img src="./logo.svg" alt="">
+      <span>gh-tui</span>
+    </a>
+    <a class="source-link" href="https://github.com/rouri404/gh-tui">Source</a>
+  </header>
+  <main>
+    <section class="container intro" aria-labelledby="page-title">
+      <h1 id="page-title">Know what needs you. Spot what went quiet.</h1>
+      <p>A small offline demo, told with fictional queue data.</p>
+    </section>
+
+    <figure class="container timeline" aria-labelledby="timeline-caption">
+      <svg viewBox="0 0 1080 88" role="img" aria-labelledby="timeline-title timeline-description">
+        <title id="timeline-title">Sample scheduled run timeline</title>
+        <desc id="timeline-description">Five regular sample runs followed by a dashed empty slot at the expected time.</desc>
+        <line x1="48" y1="44" x2="1032" y2="44" stroke="var(--ink)" stroke-opacity=".24" stroke-width="2"/>
+        <rect x="82" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="268" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="454" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="640" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="826" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="1018" y="16" width="12" height="56" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5"/>
+      </svg>
+      <figcaption class="timeline-meta" id="timeline-caption">
+        <span class="sample-note">Sample data</span>
+        <span>Expected time: 02:00 UTC</span>
+        <span>Planned: silent schedule detection</span>
+      </figcaption>
+    </figure>
+
+    <figure class="container">
+      <div class="terminal" role="img" aria-label="Sample terminal screens show invented queue data and available keyboard commands.">
+        <pre class="wide" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                                            │                                         6 items
+                                                                      │
+ <span class="term-group term-waiting">● WAITING FOR YOU  2</span>                                                 │sample/api
+ <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>                               │Limit login attempts
+<span class="term-secondary">     review requested 2d ago</span>                                          │
+   sample/web #17  Fix menu focus                                     │<span class="term-next">Next: </span>Review
+<span class="term-secondary">     team review requested 5h ago</span>                                     │+184 -32   6 files   checks ok 12/12
+                                                                      │
+ <span class="term-group term-ready">✓ READY TO MERGE  1</span>                                                  │Blocks repeated login attempts after a short
+   demo/site #3    Switch blog font                                   │burst.
+<span class="term-secondary">     approved, checks ok, no conflict</span>                                 │
+                                                                      │
+ <span class="term-group term-blocked">✗ YOUR PRS BLOCKED  1</span>                                                │
+   sample/api #39  Cache account lookups                              │
+<span class="term-secondary">     CI failed: integration-check</span>                                     │
+                                                                      │
+ <span class="term-group term-assigned">○ ASSIGNED TO YOU  1</span>                                                 │
+   sample/docs #8  Document API timeouts                              │
+<span class="term-secondary">     assigned to you, inactive for 9d</span>                                 │
+                                                                      │
+ <span class="term-group term-stalled">▯ QUIETLY STALLED  1</span>                                                 │
+   demo/backup     nightly.yml                                        │
+<span class="term-secondary">     scheduled run missing for 3d</span>                                     │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+                                                                      │
+ j/k move  enter open  / filter  ? help  q quit                       │
+</pre>
+        <pre class="narrow" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                          6 items
+
+ <span class="term-group term-waiting">● WAITING FOR YOU  2</span>
+ <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>
+<span class="term-secondary">     review requested 2d ago</span>
+   sample/web #17  Fix menu focus
+<span class="term-secondary">     team review requested 5h ago</span>
+
+ <span class="term-group term-ready">✓ READY TO MERGE  1</span>
+   demo/site #3    Switch blog font
+<span class="term-secondary">     approved, checks ok, no conflict</span>
+
+ <span class="term-group term-blocked">✗ YOUR PRS BLOCKED  1</span>
+
+ j/k move  enter open  / filter  ? help  q quit
+</pre>
+      </div>
+      <figcaption class="terminal-caption">Sample data</figcaption>
+    </figure>
+
+    <section class="container section" aria-label="Capabilities">
+      <div class="lists">
+        <div>
+          <h2 class="list-title">Works today</h2>
+          <ul>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/cmd/gh-tui/main.go"><code>--demo</code> runs an offline sample mode · <code>cmd/gh-tui/main.go</code></a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/demo/data.go">Six invented data items across five groups · <code>internal/demo/data.go</code></a></li>
+            <li>Navigation, preview, filtering and help · <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model.go"><code>internal/ui/model.go</code></a>, <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go"><code>internal/ui/render.go</code></a>, <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go"><code>internal/ui/model_test.go</code></a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go">Golden renders cover 60x15, 80x24, 120x40, and 200x60 · <code>internal/ui/model_test.go</code></a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="list-title">Planned</h2>
+          <ul>
+            <li>Silent schedule detection</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="container install" aria-labelledby="install-title">
+      <h2 id="install-title">Build and run</h2>
+      <pre class="commands"><code>go build -o gh-tui ./cmd/gh-tui
+./gh-tui --demo</code></pre>
+    </section>
+  </main>
+  <footer class="container">
+    <span>MIT License</span>
+    <a href="https://github.com/rouri404/gh-tui">https://github.com/rouri404/gh-tui</a>
+  </footer>
+</body>
+</html>
