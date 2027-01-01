@@ -17,7 +17,14 @@ const (
 	DetailScreen
 )
 
+// Item is the queue entry handed to an opener.
+type Item = domain.QueueItem
+
+type openedMsg struct{ err error }
+
 type Model struct {
+	opener       func(Item) error
+	notice       string
 	items        []domain.QueueItem
 	screen       Screen
 	helpReturnTo Screen
@@ -39,10 +46,20 @@ func NewModel(items []domain.QueueItem) Model {
 	}
 }
 
+// WithOpener enables the o key, which shows the selected item elsewhere.
+func (m Model) WithOpener(opener func(Item) error) Model {
+	m.opener = opener
+	return m
+}
+
 func (m Model) Init() tea.Cmd { return tea.RequestBackgroundColor }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case openedMsg:
+		if msg.err != nil {
+			m.notice = "Could not open the browser. The URL is in the preview."
+		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tea.BackgroundColorMsg:
@@ -58,6 +75,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.KeyPressMsg:
 		key := msg.String()
+		m.notice = ""
 		if key == "ctrl+c" || (key == "q" && (m.width < 60 || m.height < 15)) {
 			return m, tea.Quit
 		}
@@ -104,6 +122,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.filter != "" {
 					m.filter, m.cursor = "", 0
 				}
+			}
+		case "o":
+			item := selectedItem(m.visibleItems(), m.cursor)
+			if m.opener != nil && item.URL != "" {
+				opener := m.opener
+				return m, func() tea.Msg { return openedMsg{opener(item)} }
 			}
 		case "?":
 			m.helpReturnTo, m.screen = m.screen, HelpScreen

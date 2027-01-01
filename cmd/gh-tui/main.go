@@ -51,7 +51,11 @@ func newRootCommand() *cobra.Command {
 					return nil
 				}
 			}
-			program := tea.NewProgram(ui.NewModel(items))
+			model := ui.NewModel(items)
+			if !demoMode {
+				model = model.WithOpener(github.Open)
+			}
+			program := tea.NewProgram(model)
 			_, err := program.Run()
 			return err
 		},

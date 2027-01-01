@@ -33,6 +33,7 @@ Cada lista traz até 30 resultados, os atualizados mais recentemente primeiro. U
 | `g` / `Home` | Selecionar o primeiro item da fila |
 | `G` / `End` | Selecionar o último item da fila |
 | `Enter` | Abrir o item selecionado ou aplicar um filtro |
+| `o` | Abrir o item selecionado no GitHub, no navegador (fila ao vivo) |
 | `/` | Iniciar um filtro |
 | Texto / colagem | Adicionar texto ao filtro ativo |
 | `Backspace` / `Ctrl+H` | Apagar o último caractere do filtro |

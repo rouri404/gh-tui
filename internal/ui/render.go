@@ -447,8 +447,15 @@ func renderChecks(checks []domain.Check, width int, theme colorTheme) string {
 func renderDetail(m Model, items []domain.QueueItem) string {
 	width := m.width - 2
 	body := renderPreview(selectedItem(items, m.cursor), width, m.theme)
-	return renderPage(m, compactLines(body, m.height-4), footerHints(m.theme,
-		[2]string{"esc", "back"}, [2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"}))
+	hints := [][2]string{{"esc", "back"}, {"?", "help"}, {"q/ctrl+c", "quit"}}
+	if canOpen(m, items) {
+		hints = append([][2]string{{"o", "web"}}, hints...)
+	}
+	text := footerHints(m.theme, hints...)
+	if m.notice != "" {
+		text = fitWidth(themed(m.theme.Warning, m.notice), width)
+	}
+	return renderPage(m, compactLines(body, m.height-4), text)
 }
 
 func renderHelp(m Model) string {
@@ -469,6 +476,7 @@ func renderHelp(m Model) string {
 			"  g/G: first/last item",
 			bold(themed(m.theme.Secondary, "Open")),
 			"  enter: selected item",
+			"  o: open on GitHub (live queue)",
 			bold(themed(m.theme.Secondary, "Filter")),
 			"  /: start; esc: clear",
 			bold(themed(m.theme.Secondary, "Exit")),
@@ -583,9 +591,22 @@ func footer(m Model, items []domain.QueueItem, width int) string {
 	if m.filter != "" {
 		return filterFooter(m, items, false, width)
 	}
-	return footerHints(m.theme,
-		[2]string{"j/k", "move"}, [2]string{"enter", "open"}, [2]string{"/", "filter"},
-		[2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"})
+	if m.notice != "" {
+		return fitWidth(themed(m.theme.Warning, m.notice), width)
+	}
+	hints := [][2]string{{"j/k", "move"}, {"enter", "open"}, {"/", "filter"}, {"?", "help"}, {"q/ctrl+c", "quit"}}
+	if canOpen(m, items) {
+		quit := [2]string{"q/ctrl+c", "quit"}
+		if width < 66 {
+			quit[0] = "q"
+		}
+		hints = [][2]string{{"j/k", "move"}, {"enter", "open"}, {"o", "web"}, {"/", "filter"}, {"?", "help"}, quit}
+	}
+	return footerHints(m.theme, hints...)
+}
+
+func canOpen(m Model, items []domain.QueueItem) bool {
+	return m.opener != nil && selectedItem(items, m.cursor).URL != ""
 }
 
 func footerHints(theme colorTheme, hints ...[2]string) string {

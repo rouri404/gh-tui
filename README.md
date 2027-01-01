@@ -33,6 +33,7 @@ Each list holds up to 30 results, the most recently updated first. Run `gh-tui -
 | `g` / `Home` | Select the first queue item |
 | `G` / `End` | Select the last queue item |
 | `Enter` | Open the selected item, or apply a filter |
+| `o` | Open the selected item on GitHub in your browser (live queue) |
 | `/` | Start a filter |
 | Text / paste | Add text to the active filter |
 | `Backspace` / `Ctrl+H` | Remove the last character from the filter |
