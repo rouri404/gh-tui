@@ -101,7 +101,8 @@ func renderList(m Model, items []domain.QueueItem, width int) ([]string, int) {
 	lines := make([]string, 0, len(items)*2+len(counts)*2)
 	selectedLine := -1
 	lastGroup := ""
-	for i, item := range items {
+	for _, i := range queueItemOrder(items) {
+		item := items[i]
 		if item.Group != lastGroup {
 			if len(lines) > 0 {
 				lines = append(lines, "")
@@ -128,6 +129,36 @@ func renderList(m Model, items []domain.QueueItem, width int) ([]string, int) {
 		lines = append(lines, "    "+reason)
 	}
 	return lines, selectedLine
+}
+
+func queueItemOrder(items []domain.QueueItem) []int {
+	groups := []string{
+		"WAITING FOR YOU",
+		"READY TO MERGE",
+		"YOUR PRS BLOCKED",
+		"ASSIGNED TO YOU",
+		"QUIETLY STALLED",
+	}
+	seen := make(map[string]bool, len(groups))
+	for _, group := range groups {
+		seen[group] = true
+	}
+	for _, item := range items {
+		if !seen[item.Group] {
+			groups = append(groups, item.Group)
+			seen[item.Group] = true
+		}
+	}
+
+	order := make([]int, 0, len(items))
+	for _, group := range groups {
+		for i, item := range items {
+			if item.Group == group {
+				order = append(order, i)
+			}
+		}
+	}
+	return order
 }
 
 func renderGroupHeader(group string, count, width int) string {

@@ -50,6 +50,36 @@ func TestQueueGoldenSizes(t *testing.T) {
 	}
 }
 
+func TestQueueGroupsRenderInContractOrder(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	items := demo.Queue()
+	for left, right := 0, len(items)-1; left < right; left, right = left+1, right-1 {
+		items[left], items[right] = items[right], items[left]
+	}
+	model := NewModel(items)
+	model.width, model.height = 80, 40
+	got := render(model)
+
+	groups := []string{
+		"● WAITING FOR YOU",
+		"✓ READY TO MERGE",
+		"✗ YOUR PRS BLOCKED",
+		"○ ASSIGNED TO YOU",
+		"▯ QUIETLY STALLED",
+	}
+	last := -1
+	for _, group := range groups {
+		position := strings.Index(got, group)
+		if position <= last {
+			t.Fatalf("group %q rendered at %d after %d:\n%s", group, position, last, got)
+		}
+		last = position
+	}
+	if !strings.Contains(got, "▌ demo/backup") {
+		t.Fatalf("selection no longer points to the original cursor item:\n%s", got)
+	}
+}
+
 func TestFilterBackspaceRemovesUnicodeRune(t *testing.T) {
 	model := NewModel(demo.Queue())
 	model.filtering = true
