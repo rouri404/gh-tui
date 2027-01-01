@@ -39,24 +39,32 @@ type Changes struct {
 	Files     int `json:"files"`
 }
 
+type ReasonParts struct {
+	Prefix   string `json:"prefix,omitempty"`
+	Emphasis string `json:"emphasis,omitempty"`
+	Suffix   string `json:"suffix,omitempty"`
+}
+
 type Schedule struct {
 	Expected    string        `json:"expected"`
 	Interval    time.Duration `json:"interval"`
 	HistoryDays int           `json:"history_days"`
+	Branch      string        `json:"branch,omitempty"`
 }
 
 type QueueItem struct {
-	ID         string        `json:"id"`
-	Kind       ItemKind      `json:"kind"`
-	Group      QueueGroup    `json:"group"`
-	Repository string        `json:"repository"`
-	Number     int           `json:"number,omitempty"`
-	Title      string        `json:"title"`
-	Reason     string        `json:"reason"`
-	Action     string        `json:"action"`
-	Age        time.Duration `json:"age"`
-	Changes    Changes       `json:"changes,omitempty"`
-	Checks     []Check       `json:"checks,omitempty"`
-	Schedule   *Schedule     `json:"schedule,omitempty"`
-	Details    string        `json:"details,omitempty"`
+	ID          string        `json:"id"`
+	Kind        ItemKind      `json:"kind"`
+	Group       QueueGroup    `json:"group"`
+	Repository  string        `json:"repository"`
+	Number      int           `json:"number,omitempty"`
+	Title       string        `json:"title"`
+	Reason      string        `json:"reason"`
+	ReasonParts *ReasonParts  `json:"reason_parts,omitempty"`
+	Action      string        `json:"action"`
+	Age         time.Duration `json:"age"`
+	Changes     Changes       `json:"changes,omitempty"`
+	Checks      []Check       `json:"checks,omitempty"`
+	Schedule    *Schedule     `json:"schedule,omitempty"`
+	Details     string        `json:"details,omitempty"`
 }

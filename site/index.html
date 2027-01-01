@@ -154,6 +154,9 @@
     .term-red { color: var(--tui-red); }
     .term-green { color: var(--tui-green); }
     .term-gray { color: var(--tui-gray); }
+    .term-divider { color: #33405C; }
+    .term-selection { background-color: #1A2440; }
+    .term-selection-light { background-color: #DCE3EA; }
     .term-symbol {
       display: inline-block;
       width: 1ch;
@@ -289,88 +292,93 @@
 
     <figure class="container" aria-describedby="terminal-description">
       <div class="terminal">
-        <pre class="wide"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                            <span class="term-gray">│</span>      6 items · 2 waiting · 1 blocked · 1 silent
+        <pre class="wide"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                      6 items  <span class="term-divider">│</span>  <span class="term-teal">2 waiting</span>   <span class="term-red">1 blocked</span>   <span class="term-amber">1 silent</span>
+                                                                         <span class="term-divider">│</span>
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-bold">nightly.yml</span>
+   <span class="term-bold">Limit login attempts</span>                                             <span class="term-gray">2d</span>   <span class="term-divider">│</span>  demo/backup · main
+   <span class="term-gray">sample/api #42 · </span><span class="term-gray">review requested</span>                                     <span class="term-divider">│</span>
+   <span class="term-bold">Fix menu focus</span>                                                   <span class="term-gray">5h</span>   <span class="term-divider">│</span>  <span class="term-amber term-bold">NO RUN FOR 3 DAYS</span>
+   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                                <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>  Mon   Tue   Wed   Thu   Fri   Sat
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-amber">┌┐</span>    <span class="term-amber">┌┐</span>    <span class="term-amber">┌┐</span>
+   <span class="term-bold">Switch blog font</span>                                                 <span class="term-gray">1d</span>   <span class="term-divider">│</span>  <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-green">██</span>    <span class="term-amber">└┘</span>    <span class="term-amber">└┘</span>    <span class="term-amber">└┘</span>
+   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>                       <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>  <span class="term-gray">Expected   </span>daily, 02:00 UTC
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────────────────</span>  <span class="term-divider">│</span>  <span class="term-gray">Last run   </span>Wednesday
+   <span class="term-bold">Cache account lookups</span>                                            <span class="term-gray">3d</span>   <span class="term-divider">│</span>
+   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>                         <span class="term-divider">│</span>  The nightly backup has not started on its
+                                                                         <span class="term-divider">│</span>  expected schedule.
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>
+   <span class="term-bold">Document API timeouts</span>                                            <span class="term-gray">9d</span>   <span class="term-divider">│</span>  <span class="term-teal">Next: </span>View workflow
+   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                                      <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────</span>  <span class="term-divider">│</span>
+ <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">nightly.yml</span><span class="term-selection">                                                      </span><span class="term-gray term-selection">3d</span><span class="term-selection"> </span>  <span class="term-divider">│</span>
+ <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">demo/backup · </span><span class="term-gray term-selection">scheduled </span><span class="term-amber term-selection">run missing</span><span class="term-selection">                                 </span>  <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
+                                                                         <span class="term-divider">│</span>
 
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>                                                 <span class="term-gray">│</span><span class="term-bold">Limit login attempts</span>
- <span class="term-teal">▌</span> <span class="term-bold">Limit login attempts</span>                                             <span class="term-gray">2d│</span>
-   sample/api #42 · <span class="term-teal">review requested</span>                                  <span class="term-gray">│</span>sample/api #42 · <span class="term-teal">Next: </span>Review
-   Fix menu focus                                                   <span class="term-gray">5h│2d · +184 -32 · 6 files</span>
-   sample/web #17 · <span class="term-teal">team review requested</span>                             <span class="term-gray">│</span>Checks <span class="term-green"><span class="term-symbol">✓</span><span class="term-symbol">✓</span><span class="term-symbol">✓</span><span class="term-symbol">✓</span></span>
-                                                                      <span class="term-gray">│</span><span class="term-teal">review requested</span>
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>                                                  <span class="term-gray">│</span>
-   Switch blog font                                                 <span class="term-gray">1d│</span>Blocks repeated login attempts after a short
-   demo/site #3 · <span class="term-green">approved, checks ok, no conflict</span>                    <span class="term-gray">│</span>burst.
-
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>                                                <span class="term-gray">│</span>
-   Cache account lookups                                            <span class="term-gray">3d│</span>
-   sample/api #39 · <span class="term-red">CI failed: integration-check</span>                      <span class="term-gray">│</span>
-
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>                                                 <span class="term-gray">│</span>
-   Document API timeouts                                            <span class="term-gray">9d│</span>
-   sample/docs #8 · <span class="term-gray">assigned to you</span>                                   <span class="term-gray">│</span>
-
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>                                                 <span class="term-gray">│</span>
-   nightly.yml                                                      <span class="term-gray">3d│</span>
-   demo/backup · <span class="term-amber">scheduled run missing</span>                                <span class="term-gray">│</span>
-
- <span class="term-gray">j/k move  enter open  / filter  ? help  q/ctrl+c quit</span>
+ <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
 </pre>
         <pre class="medium"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                                              6 items
 
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
- <span class="term-teal">▌</span> <span class="term-bold">Limit login attempts</span>                                                      <span class="term-gray">2d</span>
-   sample/api #42 · <span class="term-teal">review requested</span>
-   Fix menu focus                                                            <span class="term-gray">5h</span>
-   sample/web #17 · <span class="term-teal">team review requested</span>
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
+ <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">Limit login attempts</span><span class="term-selection">                                                     </span><span class="term-gray term-selection">2d</span><span class="term-selection"> </span>
+ <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">sample/api #42 · </span><span class="term-gray term-selection">review requested</span><span class="term-selection">                                           </span>
+   <span class="term-bold">Fix menu focus</span>                                                           <span class="term-gray">5h</span> 
+   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                                      
 
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
-   Switch blog font                                                          <span class="term-gray">1d</span>
-   demo/site #3 · <span class="term-green">approved, checks ok, no conflict</span>
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────────────────────────</span>
+   <span class="term-bold">Switch blog font</span>                                                         <span class="term-gray">1d</span> 
+   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>                             
 
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
-   Cache account lookups                                                     <span class="term-gray">3d</span>
-   sample/api #39 · <span class="term-red">CI failed: integration-check</span>
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────────────────────────</span>
+   <span class="term-bold">Cache account lookups</span>                                                    <span class="term-gray">3d</span> 
+   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>                               
 
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
-   Document API timeouts                                                     <span class="term-gray">9d</span>
-   sample/docs #8 · <span class="term-gray">assigned to you</span>
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
+   <span class="term-bold">Document API timeouts</span>                                                    <span class="term-gray">9d</span> 
+   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                                            
 
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
-   nightly.yml                                                               <span class="term-gray">3d</span>
-   demo/backup · <span class="term-amber">scheduled run missing</span>
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────────────────────────</span>
+   <span class="term-bold">nightly.yml</span>                                                              <span class="term-gray">3d</span> 
+   <span class="term-gray">demo/backup · </span><span class="term-gray">scheduled </span><span class="term-amber">run missing</span>                                         
 
- <span class="term-gray">j/k move  enter open  / filter  ? help  q/ctrl+c quit</span>
+ <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
 </pre>
         <pre class="narrow"> <span class="term-teal">&gt;_</span> <span class="term-bold">gh-tui</span>                                          6 items
 
- <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
- <span class="term-teal">▌</span> <span class="term-bold">Limit login attempts</span>                                  <span class="term-gray">2d</span>
-   sample/api #42 · <span class="term-teal">review requested</span>
-   Fix menu focus                                        <span class="term-gray">5h</span>
-   sample/web #17 · <span class="term-teal">team review requested</span>
+ <span class="term-teal term-bold"><span class="term-symbol">●</span> WAITING FOR YOU</span>  <span class="term-gray term-bold">2</span> <span class="term-divider">─────────────────────────────────────</span>
+ <span class="term-teal term-selection">▌ </span><span class="term-selection term-bold">Limit login attempts</span><span class="term-selection">                                 </span><span class="term-gray term-selection">2d</span><span class="term-selection"> </span>
+ <span class="term-teal term-selection">▌ </span><span class="term-gray term-selection">sample/api #42 · </span><span class="term-gray term-selection">review requested</span><span class="term-selection">                       </span>
+   <span class="term-bold">Fix menu focus</span>                                       <span class="term-gray">5h</span> 
+   <span class="term-gray">sample/web #17 · </span><span class="term-gray">team review requested</span>                  
 
- <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
-   Switch blog font                                      <span class="term-gray">1d</span>
-   demo/site #3 · <span class="term-green">approved, checks ok, no conflict</span>
+ <span class="term-green term-bold"><span class="term-symbol">✓</span> READY TO MERGE</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">──────────────────────────────────────</span>
+   <span class="term-bold">Switch blog font</span>                                     <span class="term-gray">1d</span> 
+   <span class="term-gray">demo/site #3 · </span><span class="term-gray">approved, checks ok, no conflict</span>         
 
- <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
-   Cache account lookups                                 <span class="term-gray">3d</span>
-   sample/api #39 · <span class="term-red">CI failed: integration-check</span>
+ <span class="term-red term-bold"><span class="term-symbol">✗</span> YOUR PRS BLOCKED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">────────────────────────────────────</span>
+   <span class="term-bold">Cache account lookups</span>                                <span class="term-gray">3d</span> 
+   <span class="term-gray">sample/api #39 · </span><span class="term-red">CI failed</span><span class="term-gray">: integration-check</span>           
 
- <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
-   Document API timeouts                                 <span class="term-gray">9d</span>
-   sample/docs #8 · <span class="term-gray">assigned to you</span>
+ <span class="term-gray term-bold"><span class="term-symbol">○</span> ASSIGNED TO YOU</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────</span>
+   <span class="term-bold">Document API timeouts</span>                                <span class="term-gray">9d</span> 
+   <span class="term-gray">sample/docs #8 · </span><span class="term-gray">assigned to you</span>                        
 
- <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
-   nightly.yml                                           <span class="term-gray">3d</span>
-   demo/backup · <span class="term-amber">scheduled run missing</span>
-
-
+ <span class="term-amber term-bold"><span class="term-symbol">▯</span> QUIETLY STALLED</span>  <span class="term-gray term-bold">1</span> <span class="term-divider">─────────────────────────────────────</span>
+   <span class="term-bold">nightly.yml</span>                                          <span class="term-gray">3d</span> 
+   <span class="term-gray">demo/backup · </span><span class="term-gray">scheduled </span><span class="term-amber">run missing</span>                     
 
 
 
 
- <span class="term-gray">j/k move  enter open  / filter  ? help  q/ctrl+c quit</span>
+
+
+ <span class="term-bold">j/k</span><span class="term-gray"> move</span>   <span class="term-bold">enter</span><span class="term-gray"> open</span>   <span class="term-bold">/</span><span class="term-gray"> filter</span>   <span class="term-bold">?</span><span class="term-gray"> help</span>   <span class="term-bold">q/ctrl+c</span><span class="term-gray"> quit</span>
 </pre>
       </div>
       <p class="sr-only" id="terminal-description">Fictional six-item GitHub-themed queue. Waiting for you: sample/api pull request 42, “Limit login attempts”; sample/web pull request 17, “Fix menu focus”. Ready to merge: demo/site pull request 3, “Switch blog font”. Your pull requests blocked: sample/api pull request 39, “Cache account lookups”, CI failed: integration-check. Assigned to you: sample/docs issue 8, “Document API timeouts”. Quietly stalled: demo/backup nightly.yml, scheduled run missing for 3 days. Use j/k or arrows to move, g/G for the first or last item, Enter to open, / to filter, Esc to clear, ? for help, and q or Ctrl+C to quit.</p>

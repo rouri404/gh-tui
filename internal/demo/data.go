@@ -51,7 +51,8 @@ func Queue() []domain.QueueItem {
 			ID: "pr:sample/api:39", Kind: domain.PullRequest, Group: domain.YourPRsBlocked,
 			Repository: "sample/api", Number: 39, Title: "Cache account lookups",
 			Reason: "CI failed: integration-check", Action: "View failure", Age: 72 * time.Hour,
-			Changes: domain.Changes{Additions: 102, Deletions: 18, Files: 4},
+			ReasonParts: &domain.ReasonParts{Emphasis: "CI failed", Suffix: ": integration-check"},
+			Changes:     domain.Changes{Additions: 102, Deletions: 18, Files: 4},
 			Checks: []domain.Check{
 				{Name: "lint", Status: domain.CheckPassed},
 				{Name: "unit", Status: domain.CheckPassed},
@@ -70,8 +71,9 @@ func Queue() []domain.QueueItem {
 			ID: "cron:demo/backup:nightly", Kind: domain.Workflow, Group: domain.QuietlyStalled,
 			Repository: "demo/backup", Title: "nightly.yml",
 			Reason: "scheduled run missing", Action: "View workflow", Age: 72 * time.Hour,
+			ReasonParts: &domain.ReasonParts{Prefix: "scheduled ", Emphasis: "run missing"},
 			Schedule: &domain.Schedule{
-				Expected: "02:00 UTC daily", Interval: 24 * time.Hour, HistoryDays: 6,
+				Expected: "02:00 UTC daily", Interval: 24 * time.Hour, HistoryDays: 6, Branch: "main",
 			},
 			Details: "The nightly backup has not started on its expected schedule.",
 		},

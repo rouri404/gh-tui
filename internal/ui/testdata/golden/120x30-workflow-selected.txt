@@ -1,0 +1,30 @@
+ >_ [1mgh-tui[m                                                      6 items  │  2 waiting   1 blocked   1 silent
+                                                                         │
+ [1m● WAITING FOR YOU[m  [1m2[m ─────────────────────────────────────────────────  │  [1mnightly.yml[m
+   Limit login attempts                                             2d   │  demo/backup · main
+   sample/api #42 · review requested                                     │
+   Fix menu focus                                                   5h   │  [1mNO RUN FOR 3 DAYS[m
+   sample/web #17 · team review requested                                │
+                                                                         │  Mon   Tue   Wed   Thu   Fri   Sat
+ [1m✓ READY TO MERGE[m  [1m1[m ──────────────────────────────────────────────────  │  ██    ██    ██    ┌┐    ┌┐    ┌┐
+   Switch blog font                                                 1d   │  ██    ██    ██    └┘    └┘    └┘
+   demo/site #3 · approved, checks ok, no conflict                       │
+                                                                         │  Expected   daily, 02:00 UTC
+ [1m✗ YOUR PRS BLOCKED[m  [1m1[m ────────────────────────────────────────────────  │  Last run   Wednesday
+   Cache account lookups                                            3d   │
+   sample/api #39 · CI failed: integration-check                         │  The nightly backup has not started on its
+                                                                         │  expected schedule.
+ [1m○ ASSIGNED TO YOU[m  [1m1[m ─────────────────────────────────────────────────  │
+   Document API timeouts                                            9d   │  Next: View workflow
+   sample/docs #8 · assigned to you                                      │
+                                                                         │
+ [1m▯ QUIETLY STALLED[m  [1m1[m ─────────────────────────────────────────────────  │
+ ▌ [1mnightly.yml[m                                                      3d   │
+ ▌ demo/backup · scheduled run missing                                   │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+
+ [1mj/k[m move   [1menter[m open   [1m/[m filter   [1m?[m help   [1mq/ctrl+c[m quit

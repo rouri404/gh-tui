@@ -49,25 +49,20 @@ func renderNarrowQueue(m Model, items []domain.QueueItem) string {
 }
 
 func renderWideQueue(m Model, items []domain.QueueItem) string {
-	innerWidth := m.width - 2
-	previewWidth := m.width * 2 / 5
-	listWidth := innerWidth - previewWidth - 1
+	listWidth := 70
+	previewWidth := m.width - listWidth - 7
 	bodyHeight := m.height - 4
 
 	list, selectedLine, itemRanges := renderList(m, items, listWidth)
 	list = scrollQueueLines(list, selectedLine, itemRanges, bodyHeight, m.theme)
 	preview := renderPreview(selectedItem(items, m.cursor), previewWidth, m.theme)
-	summary := headerSummary(m.items)
+	brand := tuiWordmark(m.theme)
+	count := itemCount(len(items))
+	leftHeader := brand + strings.Repeat(" ", max(1, listWidth-lipgloss.Width(brand)-lipgloss.Width(count))) + count
+	leftHeader = padWidth(leftHeader, listWidth)
 
-	lines := []string{
-		splitLine(
-			tuiWordmark(m.theme),
-			strings.Repeat(" ", max(1, previewWidth-lipgloss.Width(summary)))+summary,
-			listWidth,
-			m.theme,
-		),
-		"",
-	}
+	lines := []string{splitLine(leftHeader, renderQueueSummary(items, m.theme), listWidth, m.theme)}
+	lines = append(lines, splitLine("", "", listWidth, m.theme))
 	for i := 0; i < bodyHeight; i++ {
 		left, right := "", ""
 		if i < len(list) {
@@ -76,15 +71,11 @@ func renderWideQueue(m Model, items []domain.QueueItem) string {
 		if i < len(preview) {
 			right = preview[i]
 		}
-		if left == "" && right == "" {
-			lines = append(lines, "")
-		} else {
-			lines = append(lines, splitLine(left, right, listWidth, m.theme))
-		}
+		lines = append(lines, splitLine(left, right, listWidth, m.theme))
 	}
 	lines = append(lines,
 		"",
-		marginLine(footer(m, items, innerWidth)),
+		marginLine(footer(m, items, m.width-2)),
 	)
 
 	return strings.Join(lines, "\n")
@@ -121,32 +112,37 @@ func renderList(m Model, items []domain.QueueItem, width int) ([]string, int, []
 			lastGroup = item.Group
 		}
 
-		marker := "  "
-		markerWidth := 2
-		if i == m.cursor {
-			marker = themed(m.theme.Highlight, "▌") + " "
-			markerWidth = 2
+		selected := i == m.cursor
+		if selected {
 			selectedLine = len(lines)
 		}
-		age := formatAge(item.Age)
-		ageWidth := uniseg.StringWidth(age)
-		titleWidth := max(0, width-markerWidth-ageWidth-1)
-		title := fitWidth(sanitizeText(item.Title), titleWidth)
-		if i == m.cursor {
-			title = bold(title)
-		}
-		titleLine := marker + title
-		if age != "" {
-			titleLine += strings.Repeat(" ", max(1, width-markerWidth-uniseg.StringWidth(fitWidth(sanitizeText(item.Title), titleWidth))-ageWidth)) +
-				themed(m.theme.Secondary, age)
-		}
 		itemStart := len(lines)
-		lines = append(lines, titleLine)
-
-		lines = append(lines, referenceReasonLine(item, width, m.theme))
+		lines = append(lines, queueTitleLine(item, width, m.theme, selected))
+		lines = append(lines, referenceReasonLine(item, width, m.theme, selected))
 		itemRanges = append(itemRanges, itemLineRange{start: itemStart, end: len(lines)})
 	}
 	return lines, selectedLine, itemRanges
+}
+
+func queueTitleLine(item domain.QueueItem, width int, theme colorTheme, selected bool) string {
+	const markerWidth = 2
+	age := formatAge(item.Age)
+	ageWidth := uniseg.StringWidth(age)
+	titleWidth := max(0, width-markerWidth-ageWidth-2)
+	title := fitWidth(sanitizeText(item.Title), titleWidth)
+	gapWidth := max(1, width-markerWidth-uniseg.StringWidth(title)-ageWidth-1)
+	padding := strings.Repeat(" ", gapWidth)
+	trailing := " "
+
+	marker := "  "
+	if selected {
+		marker = selectedThemed(theme, theme.Highlight, true, "▌ ")
+	}
+	return marker +
+		selectedTitle(theme, selected, title) +
+		selectedThemed(theme, lipgloss.NewStyle(), selected, padding) +
+		selectedThemed(theme, theme.Secondary, selected, age) +
+		selectedThemed(theme, lipgloss.NewStyle(), selected, trailing)
 }
 
 func queueItemOrder(items []domain.QueueItem) []int {
@@ -181,8 +177,12 @@ func queueItemOrder(items []domain.QueueItem) []int {
 
 func renderGroupHeader(group domain.QueueGroup, count, width int, theme colorTheme) string {
 	symbol, label, style := groupPresentation(group, theme)
-	text := symbol + " " + label + "  " + fmt.Sprint(count)
-	return themed(style, bold(fitWidth(text, width)))
+	name := symbol + " " + label
+	countText := fmt.Sprint(count)
+	ruleWidth := max(0, width-uniseg.StringWidth(name)-2-uniseg.StringWidth(countText)-1)
+	return themed(style, bold(name)) + "  " +
+		themed(theme.Secondary, bold(countText)) + " " +
+		themed(theme.Divider, strings.Repeat("─", ruleWidth))
 }
 
 func groupPresentation(group domain.QueueGroup, theme colorTheme) (string, string, lipgloss.Style) {
@@ -204,10 +204,6 @@ func groupPresentation(group domain.QueueGroup, theme colorTheme) (string, strin
 
 func reasonStyle(group domain.QueueGroup, theme colorTheme) lipgloss.Style {
 	switch group {
-	case domain.WaitingForYou:
-		return theme.Highlight
-	case domain.ReadyToMerge:
-		return theme.Success
 	case domain.YourPRsBlocked:
 		return theme.Failure
 	case domain.QuietlyStalled:
@@ -225,15 +221,34 @@ func itemReference(item domain.QueueItem) string {
 	return repository
 }
 
-func referenceReasonLine(item domain.QueueItem, width int, theme colorTheme) string {
+func renderReason(item domain.QueueItem, theme colorTheme, selected bool) string {
+	if item.ReasonParts == nil || item.ReasonParts.Emphasis == "" {
+		return selectedThemed(theme, theme.Secondary, selected, sanitizeText(item.Reason))
+	}
+	parts := item.ReasonParts
+	emphasisStyle := reasonStyle(item.Group, theme)
+	return selectedThemed(theme, theme.Secondary, selected, sanitizeText(parts.Prefix)) +
+		selectedThemed(theme, emphasisStyle, selected, sanitizeText(parts.Emphasis)) +
+		selectedThemed(theme, theme.Secondary, selected, sanitizeText(parts.Suffix))
+}
+
+func referenceReasonLine(item domain.QueueItem, width int, theme colorTheme, selected bool) string {
 	reference := itemReference(item)
-	reason := sanitizeText(item.Reason)
-	available := max(0, width-5)
-	reasonWidth := min(uniseg.StringWidth(reason), available/2)
-	referenceWidth := min(uniseg.StringWidth(reference), available-reasonWidth)
-	reasonWidth = min(uniseg.StringWidth(reason), available-referenceWidth)
-	return "  " + fitWidth(reference, referenceWidth) + " · " +
-		themed(reasonStyle(item.Group, theme), fitWidth(reason, reasonWidth))
+	prefix := reference + " · "
+	contentWidth := max(0, width-2)
+	plain := prefix + sanitizeText(item.Reason)
+	if uniseg.StringWidth(plain) > contentWidth {
+		return padWidth("  "+fitWidth(plain, contentWidth), width)
+	}
+	padding := strings.Repeat(" ", max(0, contentWidth-uniseg.StringWidth(plain)))
+	marker := "  "
+	if selected {
+		marker = selectedThemed(theme, theme.Highlight, true, "▌ ")
+	}
+	return marker +
+		selectedThemed(theme, theme.Secondary, selected, prefix) +
+		renderReason(item, theme, selected) +
+		selectedThemed(theme, lipgloss.NewStyle(), selected, padding)
 }
 
 func referenceActionLine(item domain.QueueItem, width int, theme colorTheme) string {
@@ -247,17 +262,6 @@ func referenceActionLine(item domain.QueueItem, width int, theme colorTheme) str
 	return reference + " · " + themed(theme.Highlight, "Next: ") + action
 }
 
-func colorizeScheduleMarks(marks []string, completed int, theme colorTheme) string {
-	for i := range marks {
-		if i < completed {
-			marks[i] = themed(theme.Success, marks[i])
-		} else {
-			marks[i] = themed(theme.Warning, marks[i])
-		}
-	}
-	return strings.Join(marks, "   ")
-}
-
 func renderPreview(item domain.QueueItem, width int, theme colorTheme) []string {
 	if item.ID == "" {
 		return []string{fitWidth(noMatchesMessage(""), width)}
@@ -265,6 +269,9 @@ func renderPreview(item domain.QueueItem, width int, theme colorTheme) []string 
 	titleLines := wrapText(sanitizeText(item.Title), width)
 	for i := range titleLines {
 		titleLines[i] = bold(titleLines[i])
+	}
+	if item.Kind == domain.Workflow {
+		return renderWorkflowPreview(item, width, theme, titleLines)
 	}
 	lines := append(titleLines, "")
 	lines = append(lines, referenceActionLine(item, width, theme))
@@ -277,15 +284,93 @@ func renderPreview(item domain.QueueItem, width int, theme colorTheme) []string 
 		)
 	case domain.Issue:
 		lines = append(lines, themed(theme.Secondary, "Inactive "+formatAge(item.Age)))
-	case domain.Workflow:
-		lines = append(lines, renderSchedule(item, width, theme)...)
 	}
-	if item.Kind != domain.Workflow && item.Reason != "" {
-		lines = append(lines, themed(reasonStyle(item.Group, theme), fitWidth(sanitizeText(item.Reason), width)))
+	if item.Reason != "" {
+		lines = append(lines, fitWidth(renderReason(item, theme, false), width))
 	}
 	lines = append(lines, "")
 	lines = append(lines, wrapText(sanitizeText(item.Details), width)...)
 	return lines
+}
+
+func renderWorkflowPreview(item domain.QueueItem, width int, theme colorTheme, titleLines []string) []string {
+	schedule := item.Schedule
+	if schedule == nil || schedule.Interval <= 0 {
+		return append(titleLines, themed(theme.Secondary, "Schedule unavailable"))
+	}
+	days, completed, missed := workflowHistory(item)
+	branch := sanitizeText(schedule.Branch)
+	repository := itemReference(item)
+	if branch != "" {
+		repository += " · " + branch
+	}
+	lines := append(titleLines, repository, "")
+	daysText := fmt.Sprintf("%d DAYS", missed)
+	if missed == 1 {
+		daysText = "1 DAY"
+	}
+	lines = append(lines, bold(themed(theme.Warning, fitWidth("NO RUN FOR "+daysText, width))), "")
+	lines = append(lines, workflowDayLabels(days), workflowTimelineRow(days, completed, true, theme),
+		workflowTimelineRow(days, completed, false, theme), "")
+	lines = append(lines,
+		themed(theme.Secondary, "Expected   ")+scheduledExpected(schedule.Expected),
+		themed(theme.Secondary, "Last run   ")+lastWorkflowDay(days, completed),
+		"",
+	)
+	lines = append(lines, wrapText(sanitizeText(item.Details), width)...)
+	lines = append(lines, "", themed(theme.Highlight, "Next: ")+sanitizeText(item.Action))
+	return lines
+}
+
+func workflowHistory(item domain.QueueItem) ([]string, int, int) {
+	schedule := item.Schedule
+	historyDays := min(max(0, schedule.HistoryDays), 6)
+	missedDays := min(historyDays, max(0, int(item.Age/schedule.Interval)))
+	days := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}[:historyDays]
+	return days, historyDays - missedDays, missedDays
+}
+
+func workflowDayLabels(days []string) string {
+	var line strings.Builder
+	for i, day := range days {
+		if i > 0 {
+			line.WriteString(strings.Repeat(" ", 3))
+		}
+		line.WriteString(day)
+	}
+	return line.String()
+}
+
+func workflowTimelineRow(days []string, completed int, upper bool, theme colorTheme) string {
+	var line strings.Builder
+	for i := range days {
+		mark, style := "└┘", theme.Warning
+		if i < completed {
+			mark, style = "██", theme.Success
+		} else if upper {
+			mark = "┌┐"
+		}
+		line.WriteString(themed(style, mark))
+		if i < len(days)-1 {
+			line.WriteString("    ")
+		}
+	}
+	return line.String()
+}
+
+func scheduledExpected(expected string) string {
+	expected = sanitizeText(expected)
+	if strings.HasSuffix(expected, " daily") {
+		return "daily, " + strings.TrimSuffix(expected, " daily")
+	}
+	return expected
+}
+
+func lastWorkflowDay(days []string, completed int) string {
+	if completed <= 0 || completed > len(days) {
+		return "Unknown"
+	}
+	return []string{"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}[completed-1]
 }
 
 func renderChecks(checks []domain.Check, width int, theme colorTheme) string {
@@ -326,36 +411,11 @@ func renderChecks(checks []domain.Check, width int, theme colorTheme) string {
 	return line
 }
 
-func renderSchedule(item domain.QueueItem, width int, theme colorTheme) []string {
-	schedule := item.Schedule
-	if schedule == nil || schedule.Interval <= 0 {
-		return []string{themed(theme.Secondary, "Schedule unavailable")}
-	}
-	historyDays := min(max(0, schedule.HistoryDays), 6)
-	missedDays := min(historyDays, max(0, int(item.Age/schedule.Interval)))
-	days := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}[:historyDays]
-	marks := make([]string, 0, historyDays)
-	for i := 0; i < historyDays; i++ {
-		if i < historyDays-missedDays {
-			marks = append(marks, "▮")
-		} else {
-			marks = append(marks, "▯")
-		}
-	}
-	age := formatAge(item.Age)
-	lines := []string{
-		themed(theme.Secondary, fitWidth(strings.Join(days, "  "), width)),
-		colorizeScheduleMarks(marks, historyDays-missedDays, theme),
-		themed(theme.Secondary, fitWidth(
-			fmt.Sprintf("Expected %s. No run for %s.", sanitizeText(schedule.Expected), age), width)),
-	}
-	return lines
-}
-
 func renderDetail(m Model, items []domain.QueueItem) string {
 	width := m.width - 2
 	body := renderPreview(selectedItem(items, m.cursor), width, m.theme)
-	return renderPage(m, body, "esc back   ? help   q/ctrl+c quit")
+	return renderPage(m, body, footerHints(m.theme,
+		[2]string{"esc", "back"}, [2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"}))
 }
 
 func renderHelp(m Model) string {
@@ -382,7 +442,8 @@ func renderHelp(m Model) string {
 			"  q or ctrl+c: quit",
 		}
 	}
-	return renderPage(m, body, "esc back   ? return   q/ctrl+c quit")
+	return renderPage(m, body, footerHints(m.theme,
+		[2]string{"esc", "back"}, [2]string{"?", "return"}, [2]string{"q/ctrl+c", "quit"}))
 }
 
 func renderPage(m Model, body []string, footerText string) string {
@@ -396,7 +457,7 @@ func renderPage(m Model, body []string, footerText string) string {
 			lines = append(lines, "")
 		}
 	}
-	lines = append(lines, "", marginLine(themed(m.theme.Secondary, fitWidth(footerText, width))))
+	lines = append(lines, "", marginLine(footerText))
 	return strings.Join(lines, "\n")
 }
 
@@ -431,6 +492,28 @@ func headerSummary(items []domain.QueueItem) string {
 	return strings.Join(parts, " · ")
 }
 
+func renderQueueSummary(items []domain.QueueItem, theme colorTheme) string {
+	counts := make(map[domain.QueueGroup]int)
+	for _, item := range items {
+		counts[item.Group]++
+	}
+	parts := make([]string, 0, 3)
+	for _, summary := range []struct {
+		group domain.QueueGroup
+		label string
+		style lipgloss.Style
+	}{
+		{domain.WaitingForYou, "waiting", theme.Highlight},
+		{domain.YourPRsBlocked, "blocked", theme.Failure},
+		{domain.QuietlyStalled, "silent", theme.Warning},
+	} {
+		if count := counts[summary.group]; count > 0 {
+			parts = append(parts, themed(summary.style, fmt.Sprintf("%d %s", count, summary.label)))
+		}
+	}
+	return strings.Join(parts, "   ")
+}
+
 func tuiWordmark(theme colorTheme) string {
 	return themed(theme.Highlight, ">_") + " " + bold("gh-tui")
 }
@@ -462,33 +545,51 @@ func noMatchesMessage(filter string) string {
 
 func footer(m Model, items []domain.QueueItem, width int) string {
 	if m.filtering {
-		return filterFooter(m, items, "enter apply  esc cancel", width)
+		return filterFooter(m, items, true, width)
 	}
 	if m.filter != "" {
-		return filterFooter(m, items, "esc clear", width)
+		return filterFooter(m, items, false, width)
 	}
-	return themed(m.theme.Secondary, fitWidth("j/k move  enter open  / filter  ? help  q/ctrl+c quit", width))
+	return footerHints(m.theme,
+		[2]string{"j/k", "move"}, [2]string{"enter", "open"}, [2]string{"/", "filter"},
+		[2]string{"?", "help"}, [2]string{"q/ctrl+c", "quit"})
 }
 
-func filterFooter(m Model, items []domain.QueueItem, actions string, width int) string {
+func footerHints(theme colorTheme, hints ...[2]string) string {
+	rendered := make([]string, len(hints))
+	for i, hint := range hints {
+		rendered[i] = bold(hint[0]) + themed(theme.Secondary, " "+hint[1])
+	}
+	return strings.Join(rendered, "   ")
+}
+
+func filterFooter(m Model, items []domain.QueueItem, editing bool, width int) string {
 	const prefix = "Filter: "
 	count := fmt.Sprintf("%d of %d", len(items), len(m.items))
-	if m.filtering {
-		count += "  " + actions
-	} else {
-		count += "  " + actions
+	actionHints := [][2]string{{"esc", "clear"}}
+	if editing {
+		actionHints = [][2]string{{"enter", "apply"}, {"esc", "cancel"}}
 	}
-	suffix := "  " + count
+	actions := make([]string, len(actionHints))
+	plainActions := make([]string, len(actionHints))
+	for i, action := range actionHints {
+		actions[i] = bold(action[0]) + themed(m.theme.Secondary, " "+action[1])
+		plainActions[i] = action[0] + " " + action[1]
+	}
+	actionText := strings.Join(actions, "  ")
+	plainActionText := strings.Join(plainActions, "  ")
+	suffix := "  " + count + "  " + plainActionText
 	filterWidth := width - uniseg.StringWidth(prefix) - uniseg.StringWidth(suffix)
 	if filterWidth <= 0 {
-		return fitWidth(count, width)
+		return fitWidth(suffix, width)
 	}
 	query := fitSuffix(sanitizeText(m.filter), max(0, filterWidth-1))
 	cursor := ""
-	if m.filtering {
+	if editing {
 		cursor = themed(m.theme.Highlight, "▏")
 	}
-	return themed(m.theme.Secondary, prefix) + query + cursor + themed(m.theme.Secondary, suffix)
+	return themed(m.theme.Secondary, prefix) + query + cursor +
+		themed(m.theme.Secondary, "  "+count+"  ") + actionText
 }
 
 func fitSuffix(text string, width int) string {
@@ -531,7 +632,11 @@ func marginLine(text string) string {
 }
 
 func splitLine(left, right string, leftWidth int, theme colorTheme) string {
-	return " " + padWidth(left, leftWidth) + themed(theme.Secondary, "│") + right
+	line := " " + padWidth(left, leftWidth) + "  " + themed(theme.Divider, "│")
+	if right != "" {
+		line += "  " + right
+	}
+	return line
 }
 
 func scrollQueueLines(lines []string, selectedLine int, itemRanges []itemLineRange, height int, theme colorTheme) []string {

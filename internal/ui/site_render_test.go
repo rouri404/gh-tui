@@ -8,12 +8,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/rivo/uniseg"
 	"github.com/rouri404/gh-tui/internal/demo"
 )
 
 var terminalSGR = regexp.MustCompile(`\x1b\[([0-9;]*)m`)
 var terminalSpan = regexp.MustCompile(`</?span(?:\s+[^>]*)?>`)
-var emptyTerminalSpan = regexp.MustCompile(`<span(?:\s+[^>]*)?>\s*</span>`)
+var emptyTerminalSpan = regexp.MustCompile(`<span(?:\s+[^>]*)?></span>`)
 var terminalSymbolSpan = regexp.MustCompile(`<span class="term-symbol">[●✓✗○▯▮]</span>`)
 var terminalSymbols = regexp.MustCompile(`[●✓✗○▯▮]`)
 
@@ -26,11 +27,12 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 	}
 
 	samples := []struct {
-		class  string
-		width  int
-		height int
+		class      string
+		width      int
+		height     int
+		cursorLast bool
 	}{
-		{class: "wide", width: 120, height: 25},
+		{class: "wide", width: 120, height: 30, cursorLast: true},
 		{class: "medium", width: 80, height: 25},
 		{class: "narrow", width: 60, height: 30},
 	}
@@ -38,6 +40,9 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 	for _, sample := range samples {
 		model := NewModel(demo.Queue())
 		model.width, model.height = sample.width, sample.height
+		if sample.cursorLast {
+			model.cursor = len(model.visibleItems()) - 1
+		}
 		re, err := regexp.Compile(`(?s)(<pre class="` + sample.class + `"[^>]*>).*?(</pre>)`)
 		if err != nil {
 			t.Fatal(err)
@@ -96,12 +101,15 @@ func TestSiteTerminalSamplesMatchRender(t *testing.T) {
 		!strings.Contains(string(site), `id="terminal-description"`) {
 		t.Fatal("terminal must expose its text and provide a screen-reader description")
 	}
+	if !strings.Contains(string(site), `class="term-selection`) {
+		t.Fatal("site terminal omits the selected-row background")
+	}
 	screenshot, err := os.ReadFile("../../site/queue-preview.svg")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if string(screenshot) != renderToSVG(wideRender) {
-		t.Error("README queue preview diverges from the 120x25 TUI render")
+		t.Error("README queue preview diverges from the 120x30 TUI render")
 	}
 }
 
@@ -123,6 +131,8 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 		`.terminal pre.narrow { font-size: 9px; }`,
 		`width: calc(100% - 32px)`,
 		`height: 96px`,
+		`.term-divider`,
+		`.term-selection`,
 		`preserveAspectRatio="none"`,
 		`An offline demo of a GitHub-themed queue`,
 		`>GitHub repository</a>`,
@@ -138,55 +148,75 @@ func TestSiteResponsiveAndMetadataContract(t *testing.T) {
 	}
 }
 
-func ansiToHTML(text string) string {
-	var out strings.Builder
-	bold, color := false, ""
-	openClass := ""
+type terminalRun struct {
+	text       string
+	color      string
+	background string
+	bold       bool
+}
+
+func parseTerminalRuns(text string) []terminalRun {
+	var runs []terminalRun
+	bold, color, background := false, "", ""
 	position := 0
-	writeText := func(text string) {
-		if text == "" {
-			return
+	appendRun := func(value string) {
+		if value != "" {
+			runs = append(runs, terminalRun{text: value, color: color, background: background, bold: bold})
 		}
-		class := color
-		if bold {
-			class = strings.TrimSpace(class + " term-bold")
-		}
-		if class != openClass {
-			if openClass != "" {
-				out.WriteString("</span>")
-			}
-			if class != "" {
-				out.WriteString(`<span class="` + class + `">`)
-			}
-			openClass = class
-		}
-		out.WriteString(escapeTerminalText(text))
 	}
 	for _, match := range terminalSGR.FindAllStringSubmatchIndex(text, -1) {
-		writeText(text[position:match[0]])
+		appendRun(text[position:match[0]])
 		codes := strings.Split(text[match[2]:match[3]], ";")
 		for i := 0; i < len(codes); i++ {
 			switch codes[i] {
 			case "", "0":
-				bold, color = false, ""
+				bold, color, background = false, "", ""
 			case "1":
 				bold = true
 			case "22":
 				bold = false
 			case "39":
 				color = ""
-			case "38":
+			case "49":
+				background = ""
+			case "38", "48":
 				if i+4 < len(codes) && codes[i+1] == "2" {
-					color = terminalColorClass(strings.Join(codes[i+2:i+5], ";"))
+					rgb := strings.Join(codes[i+2:i+5], ";")
+					if codes[i] == "38" {
+						color = rgb
+					} else {
+						background = rgb
+					}
 					i += 4
 				}
 			}
 		}
 		position = match[1]
 	}
-	writeText(text[position:])
-	if openClass != "" {
-		out.WriteString("</span>")
+	appendRun(text[position:])
+	return runs
+}
+
+func ansiToHTML(text string) string {
+	var out strings.Builder
+	for _, run := range parseTerminalRuns(text) {
+		var classes []string
+		if class := terminalColorClass(run.color); class != "" {
+			classes = append(classes, class)
+		}
+		if class := terminalBackgroundClass(run.background); class != "" {
+			classes = append(classes, class)
+		}
+		if run.bold {
+			classes = append(classes, "term-bold")
+		}
+		if len(classes) > 0 {
+			out.WriteString(`<span class="` + strings.Join(classes, " ") + `">`)
+			out.WriteString(escapeTerminalText(run.text))
+			out.WriteString("</span>")
+		} else {
+			out.WriteString(escapeTerminalText(run.text))
+		}
 	}
 	return out.String()
 }
@@ -210,6 +240,19 @@ func terminalColorClass(rgb string) string {
 		return "term-green"
 	case "138;148;168":
 		return "term-gray"
+	case "51;64;92":
+		return "term-divider"
+	default:
+		return ""
+	}
+}
+
+func terminalBackgroundClass(rgb string) string {
+	switch rgb {
+	case "26;36;64":
+		return "term-selection"
+	case "220;227;234":
+		return "term-selection-light"
 	default:
 		return ""
 	}
@@ -226,58 +269,53 @@ func renderToSVG(text string) string {
 	out.WriteString(`">`)
 	out.WriteString(`<rect width="1040" height="100%" fill="#0B1020"/>`)
 	for row, line := range lines {
-		out.WriteString(`<text x="16" y="`)
-		out.WriteString(strconv.Itoa(28 + row*21))
-		out.WriteString(`" xml:space="preserve" font-family="JetBrains Mono, monospace" font-size="14">`)
-		out.WriteString(ansiLineToSVG(line))
-		out.WriteString(`</text>`)
+		out.WriteString(ansiLineToSVG(line, 28+row*21))
 	}
 	out.WriteString("</svg>\n")
 	return out.String()
 }
 
-func ansiLineToSVG(line string) string {
+func ansiLineToSVG(line string, baseline int) string {
 	var out strings.Builder
-	bold, color := false, ""
-	position := 0
-	writeRun := func(text string) {
-		if text == "" {
-			return
+	runs := parseTerminalRuns(line)
+	cellOffset := 0
+	for _, run := range runs {
+		width := uniseg.StringWidth(run.text)
+		if fill := terminalBackgroundHex(run.background); fill != "" && width > 0 {
+			x := 16 + float64(cellOffset)*8.4
+			rectWidth := float64(width) * 8.4
+			out.WriteString(`<rect x="` + strconv.FormatFloat(x, 'f', 1, 64) + `" y="`)
+			out.WriteString(strconv.Itoa(baseline - 16))
+			out.WriteString(`" width="` + strconv.FormatFloat(rectWidth, 'f', 1, 64) + `" height="21" fill="` + fill + `"/>`)
 		}
+		cellOffset += width
+	}
+	out.WriteString(`<text x="16" y="` + strconv.Itoa(baseline) +
+		`" xml:space="preserve" font-family="JetBrains Mono, monospace" font-size="14">`)
+	for _, run := range runs {
 		fill := "#E6EAF2"
-		if color != "" {
-			fill = terminalColorHex(color)
+		if run.color != "" {
+			fill = terminalColorHex(run.color)
 		}
 		out.WriteString(`<tspan fill="` + fill + `"`)
-		if bold {
+		if run.bold {
 			out.WriteString(` font-weight="700"`)
 		}
-		out.WriteString(`>` + html.EscapeString(text) + `</tspan>`)
+		out.WriteString(`>` + html.EscapeString(run.text) + `</tspan>`)
 	}
-	for _, match := range terminalSGR.FindAllStringSubmatchIndex(line, -1) {
-		writeRun(line[position:match[0]])
-		codes := strings.Split(line[match[2]:match[3]], ";")
-		for i := 0; i < len(codes); i++ {
-			switch codes[i] {
-			case "", "0":
-				bold, color = false, ""
-			case "1":
-				bold = true
-			case "22":
-				bold = false
-			case "39":
-				color = ""
-			case "38":
-				if i+4 < len(codes) && codes[i+1] == "2" {
-					color = strings.Join(codes[i+2:i+5], ";")
-					i += 4
-				}
-			}
-		}
-		position = match[1]
-	}
-	writeRun(line[position:])
+	out.WriteString("</text>")
 	return out.String()
+}
+
+func terminalBackgroundHex(rgb string) string {
+	switch rgb {
+	case "26;36;64":
+		return "#1A2440"
+	case "220;227;234":
+		return "#DCE3EA"
+	default:
+		return ""
+	}
 }
 
 func terminalColorHex(rgb string) string {
@@ -292,6 +330,8 @@ func terminalColorHex(rgb string) string {
 		return "#86EFAC"
 	case "138;148;168":
 		return "#8A94A8"
+	case "51;64;92":
+		return "#33405C"
 	default:
 		return "#E6EAF2"
 	}

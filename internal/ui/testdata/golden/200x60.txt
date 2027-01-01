@@ -1,60 +1,60 @@
- >_ [1mgh-tui[m                                                                                                            │                                      6 items · 2 waiting · 1 blocked · 1 silent
+ >_ [1mgh-tui[m                                                      6 items  │  2 waiting   1 blocked   1 silent
+                                                                         │
+ [1m● WAITING FOR YOU[m  [1m2[m ─────────────────────────────────────────────────  │  [1mLimit login attempts[m
+ ▌ [1mLimit login attempts[m                                             2d   │
+ ▌ sample/api #42 · review requested                                     │  sample/api #42 · Next: Review
+   Fix menu focus                                                   5h   │  2d · +184 -32 · 6 files
+   sample/web #17 · team review requested                                │  Checks ✓✓✓✓
+                                                                         │  review requested
+ [1m✓ READY TO MERGE[m  [1m1[m ──────────────────────────────────────────────────  │
+   Switch blog font                                                 1d   │  Blocks repeated login attempts after a short burst.
+   demo/site #3 · approved, checks ok, no conflict                       │
+                                                                         │
+ [1m✗ YOUR PRS BLOCKED[m  [1m1[m ────────────────────────────────────────────────  │
+   Cache account lookups                                            3d   │
+   sample/api #39 · CI failed: integration-check                         │
+                                                                         │
+ [1m○ ASSIGNED TO YOU[m  [1m1[m ─────────────────────────────────────────────────  │
+   Document API timeouts                                            9d   │
+   sample/docs #8 · assigned to you                                      │
+                                                                         │
+ [1m▯ QUIETLY STALLED[m  [1m1[m ─────────────────────────────────────────────────  │
+   nightly.yml                                                      3d   │
+   demo/backup · scheduled run missing                                   │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
+                                                                         │
 
- [1m● WAITING FOR YOU  2[m                                                                                                 │[1mLimit login attempts[m
- ▌ [1mLimit login attempts[m                                                                                             2d│
-   sample/api #42 · review requested                                                                                  │sample/api #42 · Next: Review
-   Fix menu focus                                                                                                   5h│2d · +184 -32 · 6 files
-   sample/web #17 · team review requested                                                                             │Checks ✓✓✓✓
-                                                                                                                      │review requested
- [1m✓ READY TO MERGE  1[m                                                                                                  │
-   Switch blog font                                                                                                 1d│Blocks repeated login attempts after a short burst.
-   demo/site #3 · approved, checks ok, no conflict                                                                    │
-
- [1m✗ YOUR PRS BLOCKED  1[m                                                                                                │
-   Cache account lookups                                                                                            3d│
-   sample/api #39 · CI failed: integration-check                                                                      │
-
- [1m○ ASSIGNED TO YOU  1[m                                                                                                 │
-   Document API timeouts                                                                                            9d│
-   sample/docs #8 · assigned to you                                                                                   │
-
- [1m▯ QUIETLY STALLED  1[m                                                                                                 │
-   nightly.yml                                                                                                      3d│
-   demo/backup · scheduled run missing                                                                                │
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- j/k move  enter open  / filter  ? help  q/ctrl+c quit
+ [1mj/k[m move   [1menter[m open   [1m/[m filter   [1m?[m help   [1mq/ctrl+c[m quit

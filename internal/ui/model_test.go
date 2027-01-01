@@ -21,9 +21,11 @@ func TestQueueGoldenSizes(t *testing.T) {
 		name   string
 		width  int
 		height int
+		cursor int
 	}{
 		{name: "60x15", width: 60, height: 15},
 		{name: "80x24", width: 80, height: 24},
+		{name: "120x30-workflow-selected", width: 120, height: 30, cursor: 5},
 		{name: "120x40", width: 120, height: 40},
 		{name: "200x60", width: 200, height: 60},
 	}
@@ -32,6 +34,7 @@ func TestQueueGoldenSizes(t *testing.T) {
 			t.Setenv("NO_COLOR", "1")
 			model := NewModel(demo.Queue())
 			model.width, model.height = test.width, test.height
+			model.cursor = test.cursor
 			got := render(model) + "\n"
 			path := filepath.Join("testdata", "golden", test.name+".txt")
 			if os.Getenv("UPDATE_GOLDEN") == "1" {
