@@ -317,6 +317,12 @@ func renderPreview(item domain.QueueItem, width int, theme colorTheme) []string 
 	}
 	lines = append(lines, "")
 	lines = append(lines, wrapText(sanitizeText(item.Details), width)...)
+	if item.URL != "" {
+		lines = append(lines, "")
+		for _, line := range wrapText(sanitizeText(item.URL), width) {
+			lines = append(lines, themed(theme.Secondary, line))
+		}
+	}
 	return lines
 }
 

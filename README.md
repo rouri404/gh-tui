@@ -4,8 +4,8 @@
 
 # gh-tui
 
-An offline terminal queue demo for GitHub-themed work.<br>
-It uses fictional sample data and makes no network requests.
+A terminal queue for the GitHub work that is waiting on you.<br>
+It reads through the GitHub CLI, never writes, and has an offline demo.
 
 **[Website](https://rouri404.github.io/gh-tui/)** · [Quick start](#quick-start) · [Keys](#keys) · [Docs](#documentation) · [Português](README.pt-BR.md)
 
@@ -14,13 +14,15 @@ It uses fictional sample data and makes no network requests.
 > [!NOTE]
 > Built for the GitHub Copilot Day sweepstakes (December 2026) with GitHub Copilot Fusion. #CopilotFusionSweepstakes
 
-<img src="assets/screenshot.png" alt="gh-tui showing a fictional queue and a workflow that has not run" width="100%">
+<img src="assets/screenshot.png" alt="gh-tui showing the sample queue and a workflow that has not run" width="100%">
 
 ## How it works
 
-1. Start the offline demo.
-2. Move through the fictional queue or filter by repository, title, or reason.
-3. Open an item to inspect its sample details. Scheduled-run detection is planned.
+1. Run `gh-tui`. It asks `gh` for review requests, your ready or blocked pull requests, and issues assigned to you.
+2. Move through the queue or filter by repository, title, or reason.
+3. Open an item to see its details and URL.
+
+Each list holds up to 30 results, the most recently updated first. Run `gh-tui --demo` for sample data without any network request. The "Quietly stalled" group exists only in the demo: detecting missed scheduled runs is planned.
 
 ## Keys
 
@@ -40,13 +42,14 @@ It uses fictional sample data and makes no network requests.
 
 ## Quick start
 
-Requires Go 1.26 and an interactive terminal at least 60 columns wide and 15 rows tall. The preview panel appears at 120 columns.
+Requires Go 1.26, a signed-in [GitHub CLI](https://cli.github.com) (`gh auth login`) and an interactive terminal at least 60 columns wide and 15 rows tall. The preview panel appears at 120 columns.
 
 ```bash
 git clone https://github.com/rouri404/gh-tui.git
 cd gh-tui
 go build -o gh-tui ./cmd/gh-tui
-./gh-tui --demo
+./gh-tui          # your queue
+./gh-tui --demo   # sample data, offline
 ```
 
 ## Documentation

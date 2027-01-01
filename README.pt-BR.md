@@ -4,8 +4,8 @@
 
 # gh-tui
 
-Um demo offline de fila no terminal para atividades com tema do GitHub.<br>
-Usa dados fictícios e não faz requisições de rede.
+Uma fila no terminal com o trabalho do GitHub que está esperando você.<br>
+Lê pelo GitHub CLI, nunca escreve, e tem um demo offline.
 
 **[Site](https://rouri404.github.io/gh-tui/)** · [Início rápido](#início-rápido) · [Teclas](#teclas) · [Documentação](#documentação) · [English](README.md)
 
@@ -14,13 +14,15 @@ Usa dados fictícios e não faz requisições de rede.
 > [!NOTE]
 > Feito para o sorteio do GitHub Copilot Day (dezembro de 2026) com o GitHub Copilot Fusion. #CopilotFusionSweepstakes
 
-<img src="assets/screenshot.png" alt="gh-tui mostrando uma fila fictícia e uma execução de workflow que não aconteceu" width="100%">
+<img src="assets/screenshot.png" alt="gh-tui mostrando a fila de exemplo e uma execução de workflow que não aconteceu" width="100%">
 
 ## Como funciona
 
-1. Inicie o demo offline.
-2. Navegue pela fila fictícia ou filtre por repositório, título ou motivo.
-3. Abra um item para ver os detalhes de exemplo. A detecção de execuções agendadas está planejada.
+1. Rode `gh-tui`. Ele pede ao `gh` as revisões solicitadas a você, seus pull requests prontos ou bloqueados e as issues atribuídas a você.
+2. Navegue pela fila ou filtre por repositório, título ou motivo.
+3. Abra um item para ver os detalhes e a URL.
+
+Cada lista traz até 30 resultados, os atualizados mais recentemente primeiro. Use `gh-tui --demo` para ver dados de exemplo sem nenhuma requisição de rede. O grupo "Quietly stalled" existe só no demo: a detecção de execuções agendadas que não aconteceram está planejada.
 
 ## Teclas
 
@@ -40,13 +42,14 @@ Usa dados fictícios e não faz requisições de rede.
 
 ## Início rápido
 
-Requer Go 1.26 e um terminal interativo com pelo menos 60 colunas e 15 linhas. O painel de prévia aparece a partir de 120 colunas.
+Requer Go 1.26, o [GitHub CLI](https://cli.github.com) autenticado (`gh auth login`) e um terminal interativo com pelo menos 60 colunas e 15 linhas. O painel de prévia aparece a partir de 120 colunas.
 
 ```bash
 git clone https://github.com/rouri404/gh-tui.git
 cd gh-tui
 go build -o gh-tui ./cmd/gh-tui
-./gh-tui --demo
+./gh-tui          # a sua fila
+./gh-tui --demo   # dados de exemplo, offline
 ```
 
 ## Documentação

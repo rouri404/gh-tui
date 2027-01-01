@@ -1,21 +1,23 @@
-# gh-tui Demo
+# gh-tui
 
 ## Commands
 
 - `just check`
+- `go run ./cmd/gh-tui`
 - `go run ./cmd/gh-tui --demo`
 - `go build -o gh-tui ./cmd/gh-tui`
 
 ## Scope
 
-This deliverable is an offline queue demo only. Keep all data invented and
-defined in `internal/demo`. Do not add login, network access, credentials,
-telemetry, or writes.
+Live mode reads the signed-in user's queue with `gh api graphql`. It is
+read-only: no writes or mutations, no token handling, no telemetry. `--demo`
+stays offline, with invented data defined in `internal/demo`.
 
 ## Structure
 
 - `cmd/gh-tui`: command entry point and `--demo` flag.
 - `internal/demo`: fictional queue fixture data.
+- `internal/github`: read-only live queue through the GitHub CLI.
 - `internal/domain`: queue item types.
 - `internal/ui`: Bubble Tea model, navigation and rendering.
 - `site`: static landing page.

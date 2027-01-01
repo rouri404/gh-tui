@@ -89,9 +89,12 @@
         copyStatus.textContent = "Commands copied.";
         button.textContent = "Copied";
       } catch {
+        // Some browsers refuse the clipboard API; copying a selection still works there.
         getSelection().selectAllChildren(source);
-        copyStatus.textContent = "Copy failed. The commands are selected; copy them from the page.";
-        button.textContent = "Select it";
+        const copied = document.execCommand("copy");
+        if (copied) getSelection().removeAllRanges();
+        copyStatus.textContent = copied ? "Commands copied." : "Copy failed. The commands are selected; copy them from the page.";
+        button.textContent = copied ? "Copied" : "Select it";
       }
       reset = setTimeout(() => { button.textContent = "Copy"; }, 2000);
     });

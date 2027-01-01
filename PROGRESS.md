@@ -2,7 +2,7 @@
 
 ## Current deliverable
 
-Offline queue demo
+Read-only live queue through the GitHub CLI, plus an offline demo
 
 ## Done
 
@@ -15,10 +15,12 @@ Offline queue demo
 
 ## Scope
 
-The deliverable is only the offline demo. It has no authentication, credentials,
-API client, cache, writes, or network requests.
+Live mode runs one `gh api graphql` query and shows review requests, your ready
+or blocked pull requests and assigned issues, up to 30 of each. It never writes
+and never handles the token. There is no cache, refresh, or scheduled-run
+detection yet. `--demo` makes no network requests.
 
 ## Verification
 
 Run `just check` for formatting, race tests, and `go vet`. The Pages workflow
-publishes `site/` after a push; it does not add live queue behavior.
+publishes `site/` after a push; the page itself only shows sample data.

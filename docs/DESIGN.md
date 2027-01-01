@@ -44,5 +44,5 @@ with 16-color terminals and `NO_COLOR`.
 ## Site
 
 The static page uses the typography, spacing, and color tokens specified in the
-site brief. It presents fictional sample data, identifies planned behavior, and
-does not imply live queue functionality.
+site brief. Its terminal shows fictional sample data and it identifies planned
+behavior.

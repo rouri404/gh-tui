@@ -67,4 +67,5 @@ type QueueItem struct {
 	Checks      []Check       `json:"checks,omitempty"`
 	Schedule    *Schedule     `json:"schedule,omitempty"`
 	Details     string        `json:"details,omitempty"`
+	URL         string        `json:"url,omitempty"`
 }
