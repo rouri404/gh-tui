@@ -9,7 +9,8 @@ Offline queue demo
 - One queue screen with invented PR, issue, and workflow examples.
 - Keyboard navigation, selection preview, filtering and contextual help.
 - Four golden screen sizes: 60x15, 80x24, 120x40 and 200x60.
-- Responsive, static landing page with a deployment workflow; no remote publish.
+- Responsive static landing page, published at
+  https://rouri404.github.io/gh-tui/.
 - English and Brazilian Portuguese READMEs and MIT license.
 
 ## Scope
@@ -19,6 +20,5 @@ API client, cache, writes, or network requests.
 
 ## Verification
 
-Run `just check` for race tests and `go vet`. The Pages workflow deploys only
-after the repository is pushed and Pages is enabled; neither action is performed
-from this checkout.
+Run `just check` for formatting, race tests, and `go vet`. The Pages workflow
+publishes `site/` after a push; it does not add live queue behavior.

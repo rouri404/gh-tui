@@ -1,42 +1,36 @@
 # gh-tui
 
-An original, offline terminal demo of a unified work queue.
+An independent, offline demo of a GitHub-themed terminal queue. It uses
+fictional sample data and makes no network requests.
 
-The demo uses invented sample items and includes keyboard navigation, a
-selected-item preview, filtering, and contextual help. It does not sign in,
-read credentials, or make network requests.
+![Sample gh-tui queue](site/queue-preview.svg)
 
 ## Run
 
+Requires Go 1.26 and an interactive terminal.
+
 ```bash
+git clone https://github.com/rouri404/gh-tui.git
+cd gh-tui
 go build -o gh-tui ./cmd/gh-tui
 ./gh-tui --demo
 ```
 
-The interface requires an interactive terminal. Press `?` for the keys that
-work in the current view.
-
-## Included
-
-- One queue screen with fictional review, issue, and workflow examples.
-- Selection with `j`/`k` or arrow keys.
-- `Enter` opens the selected item's preview; `Esc` returns to the queue.
-- `/` filters the sample queue.
-- `?` opens keyboard help; `q` exits.
-- Two-column queue and preview at 120 columns or wider.
-- Small-terminal message below 60 columns or 15 rows.
+The demo includes keyboard navigation, filtering, contextual help, and a
+selected-item preview. Press `?` to see the commands for the current view.
 
 ## Development
 
+`just` is optional. The checks can also run directly:
+
 ```bash
-just check
-go run ./cmd/gh-tui --demo
+go test -race ./...
+go vet ./...
 ```
 
 The project page is published at
-[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/). Its
-static source is in `site/`, with deployment handled by
-`.github/workflows/pages.yml`.
+[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/).
+The static site is in `site/`.
 
 ## License
 

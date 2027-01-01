@@ -1,42 +1,36 @@
 # gh-tui
 
-Demo original de uma fila unificada no terminal, totalmente offline.
+Demo offline e independente de uma fila de terminal com tema do GitHub. Usa
+dados fictícios e não faz requisições de rede.
 
-O demo usa itens inventados e inclui navegação por teclado, prévia do item
-selecionado, filtro e ajuda contextual. Não faz login, não lê credenciais e não
-acessa a rede.
+![Fila de exemplo do gh-tui](site/queue-preview.svg)
 
 ## Executar
 
+Requer Go 1.26 e um terminal interativo.
+
 ```bash
+git clone https://github.com/rouri404/gh-tui.git
+cd gh-tui
 go build -o gh-tui ./cmd/gh-tui
 ./gh-tui --demo
 ```
 
-A interface precisa de um terminal interativo. Pressione `?` para ver as teclas
-disponíveis na tela atual.
-
-## O que inclui
-
-- Uma tela Fila com exemplos fictícios de PRs, issues e workflows.
-- Seleção com `j`/`k` ou setas.
-- `Enter` abre a prévia; `Esc` volta para a fila.
-- `/` filtra a fila de exemplo.
-- `?` abre a ajuda; `q` encerra.
-- Fila e prévia lado a lado a partir de 120 colunas.
-- Aviso para terminais menores que 60 colunas ou 15 linhas.
+O demo inclui navegação por teclado, filtro, ajuda contextual e prévia do item
+selecionado. Pressione `?` para ver os comandos da tela atual.
 
 ## Desenvolvimento
 
+`just` é opcional. Também é possível executar as verificações diretamente:
+
 ```bash
-just check
-go run ./cmd/gh-tui --demo
+go test -race ./...
+go vet ./...
 ```
 
 A página do projeto está publicada em
-[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/). O
-site estático fica em `site/`, com publicação pelo workflow
-`.github/workflows/pages.yml`.
+[https://rouri404.github.io/gh-tui/](https://rouri404.github.io/gh-tui/).
+O site estático fica em `site/`.
 
 ## Licença
 
