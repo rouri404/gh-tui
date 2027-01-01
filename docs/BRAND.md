@@ -51,6 +51,11 @@ Use the icon beside the lowercase name `gh-tui` in JetBrains Mono Bold, with a
 | Terminal | Warning | `#F0C674` |
 | Terminal | Failure | `#F87171` |
 | Terminal | Success | `#86EFAC` |
+| Light terminal | Highlight | `#0F766E` |
+| Light terminal | Warning | `#8A5A00` |
+| Light terminal | Failure | `#C2362B` |
+| Light terminal | Success | `#166534` |
+| Light terminal | Secondary | `#4A566E` |
 
 In the TUI, use the terminal's default text color and background. Do not paint
 the background or force the primary text color. Pair every semantic color with
@@ -59,7 +64,8 @@ terminals and `NO_COLOR`.
 
 ## Contrast
 
-Ratios use the WCAG relative-luminance formula, rounded to two decimals.
+Ratios use the WCAG relative-luminance formula, rounded to two decimals. Light
+terminal ratios use white (`#FFFFFF`) as the example terminal background.
 Text combinations meet the 4.5:1 AA threshold; logo strokes are non-text
 graphics and exceed 3:1.
 
@@ -75,6 +81,11 @@ graphics and exceed 3:1.
 | `#F0C674` | `#0B1020` | Terminal warning | 11.75:1 |
 | `#F87171` | `#0B1020` | Terminal failure | 6.84:1 |
 | `#86EFAC` | `#0B1020` | Terminal success | 13.48:1 |
+| `#0F766E` | `#FFFFFF` | Light terminal highlight | 5.47:1 |
+| `#8A5A00` | `#FFFFFF` | Light terminal warning | 5.93:1 |
+| `#C2362B` | `#FFFFFF` | Light terminal failure | 5.45:1 |
+| `#166534` | `#FFFFFF` | Light terminal success | 7.13:1 |
+| `#4A566E` | `#FFFFFF` | Light terminal secondary | 7.38:1 |
 | `#E6EAF2` | `#14213D` | Logo cat | 13.25:1 |
 | `#14213D` | `#E6EAF2` | Logo terminal chevron | 13.25:1 |
 | `#0F766E` | `#E6EAF2` | Logo terminal stroke | 4.54:1 |
