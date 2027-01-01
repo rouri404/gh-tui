@@ -18,14 +18,15 @@ const (
 )
 
 type Model struct {
-	items     []domain.QueueItem
-	screen    Screen
-	returnTo  Screen
-	cursor    int
-	width     int
-	height    int
-	filter    string
-	filtering bool
+	items        []domain.QueueItem
+	screen       Screen
+	helpReturnTo Screen
+	cursor       int
+	width        int
+	height       int
+	filter       string
+	filtering    bool
+	theme        colorTheme
 }
 
 func NewModel(items []domain.QueueItem) Model {
@@ -34,60 +35,82 @@ func NewModel(items []domain.QueueItem) Model {
 		screen: QueueScreen,
 		width:  120,
 		height: 40,
+		theme:  darkTheme,
 	}
 }
 
-func (m Model) Init() tea.Cmd { return nil }
+func (m Model) Init() tea.Cmd { return tea.RequestBackgroundColor }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+	case tea.BackgroundColorMsg:
+		if msg.IsDark() {
+			m.theme = darkTheme
+		} else {
+			m.theme = lightTheme
+		}
+	case tea.PasteMsg:
+		if m.filtering {
+			m.filter += sanitizeText(msg.Content)
+			m.cursor = 0
+		}
 	case tea.KeyPressMsg:
-		if m.screen == HelpScreen && msg.String() != "q" &&
-			msg.String() != "ctrl+c" && msg.String() != "esc" && msg.String() != "?" {
+		key := msg.String()
+		if key == "ctrl+c" {
+			return m, tea.Quit
+		}
+		if m.screen == HelpScreen {
+			switch key {
+			case "q":
+				return m, tea.Quit
+			case "esc", "?":
+				m.screen = m.helpReturnTo
+			}
 			return m, nil
 		}
 		if m.filtering {
 			return m.updateFilter(msg)
 		}
-		switch msg.String() {
-		case "q", "ctrl+c":
+		switch key {
+		case "q":
 			return m, tea.Quit
 		case "j", "down":
-			if count := len(m.visibleItems()); count > 0 && m.cursor < count-1 {
+			if count := len(m.visibleItems()); m.screen == QueueScreen && count > 0 && m.cursor < count-1 {
 				m.cursor++
 			}
 		case "k", "up":
-			if m.cursor > 0 {
+			if m.screen == QueueScreen && m.cursor > 0 {
 				m.cursor--
 			}
 		case "g", "home":
-			m.cursor = 0
+			if m.screen == QueueScreen {
+				m.cursor = 0
+			}
 		case "G", "end":
-			if count := len(m.visibleItems()); count > 0 {
+			if count := len(m.visibleItems()); m.screen == QueueScreen && count > 0 {
 				m.cursor = count - 1
 			}
 		case "enter":
-			if len(m.visibleItems()) > 0 {
-				m.returnTo, m.screen = m.screen, DetailScreen
+			if m.screen == QueueScreen && len(m.visibleItems()) > 0 {
+				m.screen = DetailScreen
 			}
 		case "esc":
 			switch m.screen {
-			case DetailScreen, HelpScreen:
-				m.screen = m.returnTo
-			default:
+			case DetailScreen:
+				m.screen = QueueScreen
+			case QueueScreen:
 				m.filter = ""
+				m.cursor = 0
 			}
 		case "?":
-			if m.screen == HelpScreen {
-				m.screen = m.returnTo
-			} else {
-				m.returnTo, m.screen = m.screen, HelpScreen
-			}
+			m.helpReturnTo, m.screen = m.screen, HelpScreen
 		case "/":
-			m.filtering = true
-			m.filter = ""
+			if m.screen == QueueScreen {
+				m.filtering = true
+				m.filter = ""
+			}
 		}
 	}
 	return m, nil
@@ -117,8 +140,6 @@ func (m Model) View() tea.View {
 	content := render(m)
 	v := tea.NewView(content)
 	v.AltScreen = true
-	v.MouseMode = tea.MouseModeCellMotion
-	v.ReportFocus = true
 	v.WindowTitle = "gh-tui"
 	return v
 }
@@ -134,5 +155,9 @@ func (m Model) visibleItems() []domain.QueueItem {
 		}
 		items = append(items, item)
 	}
-	return items
+	ordered := make([]domain.QueueItem, 0, len(items))
+	for _, index := range queueItemOrder(items) {
+		ordered = append(ordered, items[index])
+	}
+	return ordered
 }

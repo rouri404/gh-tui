@@ -1,24 +1,24 @@
- >_ gh-tui                                                                                                            │                                                                         6 items
+ >_ [1mgh-tui[m                                                                                                            │                                                                         6 items
                                                                                                                       │
- ● WAITING FOR YOU  2                                                                                                 │sample/api
- ▌ sample/api #42  Limit login attempts                                                                               │Limit login attempts
+ [1m● WAITING FOR YOU  2[m                                                                                                 │sample/api
+ ▌ sample/api #42  [1mLimit login attempts[m                                                                               │Limit login attempts
      review requested 2d ago                                                                                          │
    sample/web #17  Fix menu focus                                                                                     │Next: Review
      team review requested 5h ago                                                                                     │+184 -32   6 files   checks ok 12/12
                                                                                                                       │
- ✓ READY TO MERGE  1                                                                                                  │Blocks repeated login attempts after a short burst.
+ [1m✓ READY TO MERGE  1[m                                                                                                  │Blocks repeated login attempts after a short burst.
    demo/site #3    Switch blog font                                                                                   │
      approved, checks ok, no conflict                                                                                 │
                                                                                                                       │
- ✗ YOUR PRS BLOCKED  1                                                                                                │
+ [1m✗ YOUR PRS BLOCKED  1[m                                                                                                │
    sample/api #39  Cache account lookups                                                                              │
      CI failed: integration-check                                                                                     │
                                                                                                                       │
- ○ ASSIGNED TO YOU  1                                                                                                 │
+ [1m○ ASSIGNED TO YOU  1[m                                                                                                 │
    sample/docs #8  Document API timeouts                                                                              │
      assigned to you, inactive for 9d                                                                                 │
                                                                                                                       │
- ▯ QUIETLY STALLED  1                                                                                                 │
+ [1m▯ QUIETLY STALLED  1[m                                                                                                 │
    demo/backup     nightly.yml                                                                                        │
      scheduled run missing for 3d                                                                                     │
                                                                                                                       │

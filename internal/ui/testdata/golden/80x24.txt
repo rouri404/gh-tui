@@ -1,24 +1,24 @@
- >_ gh-tui                                                              6 items
+ >_ [1mgh-tui[m                                                              6 items
 
- ● WAITING FOR YOU  2
- ▌ sample/api #42  Limit login attempts
+ [1m● WAITING FOR YOU  2[m
+ ▌ sample/api #42  [1mLimit login attempts[m
      review requested 2d ago
    sample/web #17  Fix menu focus
      team review requested 5h ago
 
- ✓ READY TO MERGE  1
+ [1m✓ READY TO MERGE  1[m
    demo/site #3    Switch blog font
      approved, checks ok, no conflict
 
- ✗ YOUR PRS BLOCKED  1
+ [1m✗ YOUR PRS BLOCKED  1[m
    sample/api #39  Cache account lookups
      CI failed: integration-check
 
- ○ ASSIGNED TO YOU  1
+ [1m○ ASSIGNED TO YOU  1[m
    sample/docs #8  Document API timeouts
      assigned to you, inactive for 9d
 
- ▯ QUIETLY STALLED  1
+ [1m▯ QUIETLY STALLED  1[m
    demo/backup     nightly.yml
 
  j/k move  enter open  / filter  ? help  q quit

@@ -13,7 +13,7 @@ import (
 
 func render(m Model) string {
 	if m.width < 60 || m.height < 15 {
-		return " Terminal too small\n Minimum: 60 columns x 15 rows."
+		return " Terminal too small\n Minimum: 60 columns x 15 rows.\n Press q or Ctrl+C to quit."
 	}
 
 	items := m.visibleItems()
@@ -35,7 +35,7 @@ func renderNarrowQueue(m Model, items []domain.QueueItem) string {
 	list, selectedLine := renderList(m, items, width)
 	list = scrollLines(list, selectedLine, bodyHeight)
 
-	lines := []string{headerLine(width, len(items)), ""}
+	lines := []string{headerLine(width, len(items), m.theme), ""}
 	for i := 0; i < bodyHeight; i++ {
 		if i < len(list) {
 			lines = append(lines, marginLine(list[i]))
@@ -43,7 +43,7 @@ func renderNarrowQueue(m Model, items []domain.QueueItem) string {
 			lines = append(lines, "")
 		}
 	}
-	lines = append(lines, "", marginLine(fitWidth(footer(m), width)))
+	lines = append(lines, "", marginLine(footer(m, width)))
 	return strings.Join(lines, "\n")
 }
 
@@ -55,11 +55,11 @@ func renderWideQueue(m Model, items []domain.QueueItem) string {
 
 	list, selectedLine := renderList(m, items, listWidth)
 	list = scrollLines(list, selectedLine, bodyHeight)
-	preview := renderPreview(selectedItem(items, m.cursor), previewWidth)
+	preview := renderPreview(selectedItem(items, m.cursor), previewWidth, m.theme)
 
 	lines := []string{
 		splitLine(
-			tuiWordmark(),
+			tuiWordmark(m.theme),
 			strings.Repeat(" ", max(0, previewWidth-lipgloss.Width(itemCount(len(items)))))+itemCount(len(items)),
 			listWidth,
 		),
@@ -77,7 +77,7 @@ func renderWideQueue(m Model, items []domain.QueueItem) string {
 	}
 	lines = append(lines,
 		splitLine("", "", listWidth),
-		splitLine(fitWidth(footer(m), listWidth), "", listWidth),
+		splitLine(footer(m, listWidth), "", listWidth),
 	)
 
 	return strings.Join(lines, "\n")
@@ -107,25 +107,25 @@ func renderList(m Model, items []domain.QueueItem, width int) ([]string, int) {
 			if len(lines) > 0 {
 				lines = append(lines, "")
 			}
-			lines = append(lines, renderGroupHeader(item.Group, counts[item.Group], width))
+			lines = append(lines, renderGroupHeader(item.Group, counts[item.Group], width, m.theme))
 			lastGroup = item.Group
 		}
 
 		marker := "  "
 		if i == m.cursor {
-			marker = themed(theme.Highlight, "▌") + " "
+			marker = themed(m.theme.Highlight, "▌") + " "
 			selectedLine = len(lines)
 		}
 		ref := padWidth(fitWidth(references[i], referenceWidth), referenceWidth)
 		titleWidth := max(0, width-2-referenceWidth-2)
 		title := fitWidth(sanitizeText(item.Title), titleWidth)
 		if i == m.cursor {
-			title = themed(theme.Bold, title)
+			title = bold(title)
 		}
 		lines = append(lines, marker+ref+"  "+title)
 
 		reasonWidth := max(0, width-4)
-		reason := themed(theme.Secondary, fitWidth(sanitizeText(item.Reason), reasonWidth))
+		reason := themed(m.theme.Secondary, fitWidth(sanitizeText(item.Reason), reasonWidth))
 		lines = append(lines, "    "+reason)
 	}
 	return lines, selectedLine
@@ -161,13 +161,13 @@ func queueItemOrder(items []domain.QueueItem) []int {
 	return order
 }
 
-func renderGroupHeader(group string, count, width int) string {
-	symbol, label, style := groupPresentation(group)
+func renderGroupHeader(group string, count, width int, theme colorTheme) string {
+	symbol, label, style := groupPresentation(group, theme)
 	text := symbol + " " + label + "  " + fmt.Sprint(count)
-	return themed(style, themed(theme.Bold, fitWidth(text, width)))
+	return themed(style, bold(fitWidth(text, width)))
 }
 
-func groupPresentation(group string) (string, string, lipgloss.Style) {
+func groupPresentation(group string, theme colorTheme) (string, string, lipgloss.Style) {
 	switch group {
 	case "WAITING FOR YOU":
 		return "●", group, theme.Highlight
@@ -192,18 +192,20 @@ func itemReference(item domain.QueueItem) string {
 	return repository
 }
 
-func renderPreview(item domain.QueueItem, width int) []string {
+func renderPreview(item domain.QueueItem, width int, theme colorTheme) []string {
 	if item.ID == "" {
 		return []string{fitWidth("No matching items. Press esc to clear.", width)}
 	}
 	lines := []string{
 		fitWidth(sanitizeText(item.Repository), width),
-		fitWidth(sanitizeText(item.Title), width),
+	}
+	lines = append(lines, wrapText(sanitizeText(item.Title), width)...)
+	lines = append(lines,
 		"",
-		themed(theme.Highlight, "Next: ") + fitWidth(sanitizeText(item.Action), max(0, width-6)),
+		themed(theme.Highlight, "Next: ")+fitWidth(sanitizeText(item.Action), max(0, width-6)),
 		fitWidth(sanitizeText(item.Meta), width),
 		"",
-	}
+	)
 	lines = append(lines, wrapText(sanitizeText(item.Details), width)...)
 	return lines
 }
@@ -217,36 +219,48 @@ func renderDetail(m Model, items []domain.QueueItem) string {
 	} else {
 		body = append(body,
 			fitWidth(sanitizeText(item.Repository), width),
-			fitWidth(sanitizeText(item.Title), width),
+		)
+		body = append(body, wrapText(sanitizeText(item.Title), width)...)
+		body = append(body,
 			"",
-			themed(theme.Secondary, fitWidth(sanitizeText(item.Reason), width)),
-			themed(theme.Highlight, "Next: ")+fitWidth(sanitizeText(item.Action), max(0, width-6)),
+			themed(m.theme.Secondary, fitWidth(sanitizeText(item.Reason), width)),
+			themed(m.theme.Highlight, "Next: ")+fitWidth(sanitizeText(item.Action), max(0, width-6)),
 			fitWidth(sanitizeText(item.Meta), width),
 			"",
 		)
 		body = append(body, wrapText(sanitizeText(item.Details), width)...)
 	}
-	return renderPage(m, body, "esc back   ? help   q quit")
+	return renderPage(m, body, "esc back   ? help   q/ctrl+c quit")
 }
 
 func renderHelp(m Model, items []domain.QueueItem) string {
-	body := []string{
-		"j/k move",
-		"enter open",
-		"/ filter",
-		"esc back or clear filter",
-		"? help",
-		"q quit",
-		"",
-		"This offline demo uses invented sample data.",
+	var body []string
+	switch m.helpReturnTo {
+	case DetailScreen:
+		body = []string{
+			"esc back to queue",
+			"? return to item",
+			"q or ctrl+c quit",
+		}
+	default:
+		body = []string{
+			"j/k or up/down move",
+			"g/G first/last item",
+			"enter open preview",
+			"/ filter items",
+			"esc clear filter",
+			"? return to queue",
+			"q or ctrl+c quit",
+		}
 	}
-	return renderPage(m, body, "esc back   q quit")
+	body = append(body, "", "This offline demo uses invented sample data.")
+	return renderPage(m, body, "esc back   ? return   q/ctrl+c quit")
 }
 
 func renderPage(m Model, body []string, footerText string) string {
 	width := m.width - 2
 	bodyHeight := m.height - 4
-	lines := []string{headerLine(width, len(m.visibleItems())), ""}
+	lines := []string{headerLine(width, len(m.visibleItems()), m.theme), ""}
 	for i := 0; i < bodyHeight; i++ {
 		if i < len(body) {
 			lines = append(lines, marginLine(body[i]))
@@ -258,15 +272,15 @@ func renderPage(m Model, body []string, footerText string) string {
 	return strings.Join(lines, "\n")
 }
 
-func headerLine(width, count int) string {
-	brand := tuiWordmark()
+func headerLine(width, count int, theme colorTheme) string {
+	brand := tuiWordmark(theme)
 	countText := itemCount(count)
 	spaces := max(1, width-lipgloss.Width(brand)-lipgloss.Width(countText))
 	return marginLine(brand + strings.Repeat(" ", spaces) + countText)
 }
 
-func tuiWordmark() string {
-	return themed(theme.Highlight, ">_") + " " + themed(theme.Bold, "gh-tui")
+func tuiWordmark(theme colorTheme) string {
+	return themed(theme.Highlight, ">_") + " " + bold("gh-tui")
 }
 
 func itemCount(count int) string {
@@ -276,11 +290,57 @@ func itemCount(count int) string {
 	return fmt.Sprintf("%d items", count)
 }
 
-func footer(m Model) string {
+func footer(m Model, width int) string {
 	if m.filtering {
-		return "Filter: " + sanitizeText(m.filter) + "   enter apply   esc cancel"
+		return filterFooter(m.filter, "   enter apply   esc cancel", width)
 	}
-	return "j/k move  enter open  / filter  ? help  q quit"
+	if m.filter != "" {
+		return filterFooter(m.filter, "   esc clear", width)
+	}
+	return fitWidth("j/k move  enter open  / filter  ? help  q quit", width)
+}
+
+func filterFooter(filter, suffix string, width int) string {
+	const prefix = "Filter: "
+	prefixWidth := uniseg.StringWidth(prefix)
+	suffixWidth := uniseg.StringWidth(suffix)
+	if width <= prefixWidth+suffixWidth {
+		return fitWidth(suffix, width)
+	}
+	filterWidth := width - prefixWidth - suffixWidth
+	return prefix + fitSuffix(sanitizeText(filter), filterWidth) + suffix
+}
+
+func fitSuffix(text string, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	if uniseg.StringWidth(text) <= width {
+		return text
+	}
+	if width == 1 {
+		return "…"
+	}
+	graphemes := uniseg.NewGraphemes(text)
+	clusters := make([]string, 0, len(text))
+	for graphemes.Next() {
+		clusters = append(clusters, graphemes.Str())
+	}
+	targetWidth := width - 1
+	var suffix []string
+	suffixWidth := 0
+	for i := len(clusters) - 1; i >= 0; i-- {
+		clusterWidth := uniseg.StringWidth(clusters[i])
+		if suffixWidth+clusterWidth > targetWidth {
+			break
+		}
+		suffix = append(suffix, clusters[i])
+		suffixWidth += clusterWidth
+	}
+	for left, right := 0, len(suffix)-1; left < right; left, right = left+1, right-1 {
+		suffix[left], suffix[right] = suffix[right], suffix[left]
+	}
+	return "…" + strings.Join(suffix, "")
 }
 
 func marginLine(text string) string {
@@ -439,7 +499,7 @@ func sanitizeText(text string) string {
 		}
 		out.WriteRune(r)
 	}
-	return strings.TrimSpace(out.String())
+	return out.String()
 }
 
 func skipEscapeSequence(text string, i int) int {
