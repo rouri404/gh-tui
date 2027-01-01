@@ -1,47 +1,40 @@
 # gh-tui
 
-**Uma única tela no terminal para tudo que espera por você no GitHub.**
+Demo original de uma fila unificada no terminal, totalmente offline.
 
-O `gh-tui` reúne pull requests que pedem sua revisão, issues atribuídas,
-notificações e GitHub Actions. Cada linha explica o motivo da atenção e sugere
-a próxima ação.
+O demo usa itens inventados e inclui navegação por teclado, prévia do item
+selecionado, filtro e ajuda contextual. Não faz login, não lê credenciais e não
+acessa a rede.
 
-> Status: desenvolvimento ativo. A pesquisa da Fase 0 e os protótipos descartáveis
-> já estão concluídos. O primeiro demo utilizável está sendo construído.
+## Executar
 
-## Diferenciais
-
-- Fila única priorizada por urgência e tempo de espera.
-- PR pronto para merge separado de PR travado por CI ou conflito.
-- Falhas de Actions em todos os repositórios vigiados.
-- Detecção de workflow agendado que deveria ter rodado e não apareceu.
-- Interface por teclado, mouse opcional e cache local.
-- Sem telemetria.
-
-## Uso previsto
-
-```text
-gh-tui
-gh-tui queue --json
-gh-tui cron --json
-gh-tui doctor
-gh-tui cache clear
+```bash
+go build -o gh-tui ./cmd/gh-tui
+./gh-tui --demo
 ```
+
+A interface precisa de um terminal interativo. Pressione `?` para ver as teclas
+disponíveis na tela atual.
+
+## O que inclui
+
+- Uma tela Fila com exemplos fictícios de PRs, issues e workflows.
+- Seleção com `j`/`k` ou setas.
+- `Enter` abre a prévia; `Esc` volta para a fila.
+- `/` filtra a fila de exemplo.
+- `?` abre a ajuda; `q` encerra.
+- Fila e prévia lado a lado a partir de 120 colunas.
+- Aviso para terminais menores que 60 colunas ou 15 linhas.
 
 ## Desenvolvimento
 
-As ferramentas ficam no Toolbox `csharp`; nada é instalado no host Fedora
-Silverblue:
-
 ```bash
-toolbox run -c csharp just check
+just check
+go run ./cmd/gh-tui --demo
 ```
 
-## Segurança
-
-O token nunca é registrado, enviado ao terminal como texto vindo do GitHub,
-gravado no cache ou incluído em erros. Tudo que vem de títulos, comentários,
-diffs e logs é tratado como texto externo.
+A página estática responsiva fica em `site/`. Há um workflow de GitHub Pages
+em `.github/workflows/pages.yml`; ele ainda não foi publicado deste checkout.
 
 ## Licença
 
