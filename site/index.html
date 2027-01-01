@@ -100,6 +100,20 @@
       width: 100%;
       height: auto;
     }
+    .timeline-days {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    .timeline-expected {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+    }
     .timeline-meta {
       display: flex;
       flex-wrap: wrap;
@@ -139,6 +153,11 @@
     .term-secondary { color: var(--tui-gray); }
     .term-next { color: var(--tui-teal); }
     .term-name { font-weight: 700; }
+    .term-symbol {
+      display: inline-block;
+      width: 1ch;
+      text-align: center;
+    }
     .terminal-caption {
       display: flex;
       justify-content: flex-end;
@@ -191,7 +210,6 @@
       font-size: 14px;
     }
     footer a { color: var(--ink); }
-    .narrow-only { display: none; }
     @media (max-width: 768px) {
       .terminal .wide { display: none; }
       .terminal .narrow { display: block; }
@@ -202,7 +220,10 @@
     @media (max-width: 383px) {
       .terminal .narrow { transform: scaleX(0.61); }
     }
-    @media (min-width: 384px) and (max-width: 431px) {
+    @media (min-width: 384px) and (max-width: 399px) {
+      .terminal .narrow { transform: scaleX(0.66); }
+    }
+    @media (min-width: 400px) and (max-width: 431px) {
       .terminal .narrow { transform: scaleX(0.68); }
     }
     @media (min-width: 432px) and (max-width: 479px) {
@@ -265,18 +286,26 @@
     <figure class="container timeline" aria-labelledby="timeline-caption">
       <svg viewBox="0 0 1080 88" role="img" aria-labelledby="timeline-title timeline-description">
         <title id="timeline-title">Sample scheduled run timeline</title>
-        <desc id="timeline-description">Five regular sample runs followed by a dashed empty slot at the expected time.</desc>
+        <desc id="timeline-description">Five sample runs from Monday through Friday, followed by a dashed empty slot.</desc>
         <line x1="48" y1="44" x2="1032" y2="44" stroke="var(--ink)" stroke-opacity=".24" stroke-width="2"/>
         <rect x="82" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="268" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="454" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="640" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="826" y="25" width="16" height="38" fill="var(--ink)"/>
-        <rect x="1018" y="16" width="12" height="56" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect x="262" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="442" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="622" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="802" y="25" width="16" height="38" fill="var(--ink)"/>
+        <rect x="984" y="16" width="12" height="56" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5"/>
       </svg>
+      <div class="timeline-days">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span></span>
+      </div>
+      <p class="timeline-expected"><span class="sample-note">Example:</span> Expected 02:00 UTC. No run.</p>
       <figcaption class="timeline-meta" id="timeline-caption">
         <span class="sample-note">Sample data</span>
-        <span>Expected time: 02:00 UTC</span>
         <span>Planned: silent schedule detection</span>
       </figcaption>
     </figure>
@@ -285,58 +314,53 @@
       <div class="terminal" role="img" aria-label="Sample terminal screens show invented queue data and available keyboard commands.">
         <pre class="wide" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                                            │                                         6 items
                                                                       │
- <span class="term-group term-waiting">● WAITING FOR YOU  2</span>                                                 │sample/api
+ <span class="term-group term-waiting"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>                                                 │sample/api
  <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>                               │Limit login attempts
 <span class="term-secondary">     review requested 2d ago</span>                                          │
    sample/web #17  Fix menu focus                                     │<span class="term-next">Next: </span>Review
 <span class="term-secondary">     team review requested 5h ago</span>                                     │+184 -32   6 files   checks ok 12/12
                                                                       │
- <span class="term-group term-ready">✓ READY TO MERGE  1</span>                                                  │Blocks repeated login attempts after a short
+ <span class="term-group term-ready"><span class="term-symbol">✓</span> READY TO MERGE  1</span>                                                  │Blocks repeated login attempts after a short
    demo/site #3    Switch blog font                                   │burst.
 <span class="term-secondary">     approved, checks ok, no conflict</span>                                 │
                                                                       │
- <span class="term-group term-blocked">✗ YOUR PRS BLOCKED  1</span>                                                │
+ <span class="term-group term-blocked"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>                                                │
    sample/api #39  Cache account lookups                              │
 <span class="term-secondary">     CI failed: integration-check</span>                                     │
                                                                       │
- <span class="term-group term-assigned">○ ASSIGNED TO YOU  1</span>                                                 │
+ <span class="term-group term-assigned"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>                                                 │
    sample/docs #8  Document API timeouts                              │
 <span class="term-secondary">     assigned to you, inactive for 9d</span>                                 │
                                                                       │
- <span class="term-group term-stalled">▯ QUIETLY STALLED  1</span>                                                 │
+ <span class="term-group term-stalled"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>                                                 │
    demo/backup     nightly.yml                                        │
 <span class="term-secondary">     scheduled run missing for 3d</span>                                     │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
-                                                                      │
                                                                       │
  j/k move  enter open  / filter  ? help  q quit                       │
 </pre>
         <pre class="narrow" aria-hidden="true"> <span class="term-mark">&gt;_</span> <span class="term-name">gh-tui</span>                                          6 items
 
- <span class="term-group term-waiting">● WAITING FOR YOU  2</span>
+ <span class="term-group term-waiting"><span class="term-symbol">●</span> WAITING FOR YOU  2</span>
  <span class="term-selected">▌</span> sample/api #42  <span class="term-selected-title">Limit login attempts</span>
 <span class="term-secondary">     review requested 2d ago</span>
    sample/web #17  Fix menu focus
 <span class="term-secondary">     team review requested 5h ago</span>
 
- <span class="term-group term-ready">✓ READY TO MERGE  1</span>
+ <span class="term-group term-ready"><span class="term-symbol">✓</span> READY TO MERGE  1</span>
    demo/site #3    Switch blog font
 <span class="term-secondary">     approved, checks ok, no conflict</span>
 
- <span class="term-group term-blocked">✗ YOUR PRS BLOCKED  1</span>
+ <span class="term-group term-blocked"><span class="term-symbol">✗</span> YOUR PRS BLOCKED  1</span>
+   sample/api #39  Cache account lookups
+<span class="term-secondary">     CI failed: integration-check</span>
+
+ <span class="term-group term-assigned"><span class="term-symbol">○</span> ASSIGNED TO YOU  1</span>
+   sample/docs #8  Document API timeouts
+<span class="term-secondary">     assigned to you, inactive for 9d</span>
+
+ <span class="term-group term-stalled"><span class="term-symbol">▯</span> QUIETLY STALLED  1</span>
+   demo/backup     nightly.yml
+<span class="term-secondary">     scheduled run missing for 3d</span>
 
  j/k move  enter open  / filter  ? help  q quit
 </pre>
@@ -349,10 +373,10 @@
         <div>
           <h2 class="list-title">Works today</h2>
           <ul>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/cmd/gh-tui/main.go"><code>--demo</code> runs an offline sample mode · <code>cmd/gh-tui/main.go</code></a></li>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/demo/data.go">Six invented data items across five groups · <code>internal/demo/data.go</code></a></li>
-            <li>Navigation, preview, filtering and help · <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model.go"><code>internal/ui/model.go</code></a>, <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go"><code>internal/ui/render.go</code></a>, <a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go"><code>internal/ui/model_test.go</code></a></li>
-            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go">Golden renders cover 60x15, 80x24, 120x40, and 200x60 · <code>internal/ui/model_test.go</code></a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/cmd/gh-tui/main.go">Try the offline queue with invented sample data.</a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/model_test.go">Move through items, filter the queue, and open keyboard help.</a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go">Open an item to see its next action, metadata, and details.</a></li>
+            <li><a href="https://github.com/rouri404/gh-tui/blob/main/internal/ui/render.go">At wide terminal sizes, view a selected item beside the queue.</a></li>
           </ul>
         </div>
         <div>
